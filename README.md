@@ -6,7 +6,7 @@
 <p align="center">
   <a href="https://tearlessvvoid.github.io/TEARLESSVVOID/"><img src="https://img.shields.io/badge/FESTIVAL-Christmas-c1121f?style=for-the-badge&labelColor=0d1117" alt="FESTIVAL" /></a>
   <img src="https://img.shields.io/badge/DATE-Dec%2024%20%E2%80%93%2026-30363d?style=for-the-badge&labelColor=0d1117" alt="DATE" />
-  <img src="https://img.shields.io/badge/NEXT-New%20Year%27s%20Eve%20%C2%B7%206d-30363d?style=for-the-badge&labelColor=0d1117" alt="NEXT" />
+  <img src="https://img.shields.io/badge/NEXT-New%20Year%27s%20Eve%20%C2%B7%205d-30363d?style=for-the-badge&labelColor=0d1117" alt="NEXT" />
 </p>
 
 <p align="center">
