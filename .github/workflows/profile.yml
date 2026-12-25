@@ -2,7 +2,7 @@ name: Profile Auto Update
 
 on:
   schedule:
-    - cron: '*/5 * * * *' # refresh every 5 minutes (GitHub minimum) so repos / activity stay in sync
+    - cron: '*/2 * * * *' # refresh every 2 minutes (GitHub minimum) so repos / activity stay in sync
   workflow_dispatch: # manual trigger
   push:
     branches: [main]
