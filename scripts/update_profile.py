@@ -11,6 +11,7 @@ Profile auto-maintenance (called daily by GitHub Actions, also runnable locally)
 import datetime as dt
 import hashlib
 import json
+import math
 import os
 import re
 import urllib.request
@@ -334,101 +335,361 @@ def _star_path(x: float, y: float, r: float) -> str:
             f"L{x} {y+r}L{x-k} {y+k}L{x-r} {y}L{x-k} {y-k}Z")
 
 
+MAPLE_PATH = ("M0 -20 L4.5 -11 L12 -15 L8.5 -6 L17 -7 L11.5 -1 L19 4 L8 5.5 "
+              "L9 13 L2 8 L0 15 L-2 8 L-9 13 L-8 5.5 L-19 4 L-11.5 -1 L-17 -7 "
+              "L-8.5 -6 L-12 -15 L-4.5 -11 Z")
+GINKGO_PATH = "M0 8 C -4 1 -14 -3 -17 -12 A 18 18 0 0 1 17 -12 C 14 -3 4 1 0 8 Z"
+
+
+def _spark4(x: float, y: float, r: float, fill: str, opacity: float = 1.0,
+            delay: float = 0) -> str:
+    d = (f"M{x:.1f} {y - r:.1f} Q{x + r * 0.16:.1f} {y - r * 0.16:.1f} {x + r:.1f} {y:.1f} "
+         f"Q{x + r * 0.16:.1f} {y + r * 0.16:.1f} {x:.1f} {y + r:.1f} "
+         f"Q{x - r * 0.16:.1f} {y + r * 0.16:.1f} {x - r:.1f} {y:.1f} "
+         f"Q{x - r * 0.16:.1f} {y - r * 0.16:.1f} {x:.1f} {y - r:.1f} Z")
+    return (f'<path class="f" style="animation-delay:{delay}s" d="{d}" '
+            f'fill="{fill}" opacity="{opacity}"/>')
+
+
+def _anim_g(transform: str, inner: str, cls: str = "fl", delay: float = 0) -> str:
+    return (f'<g transform="{transform}"><g class="{cls}" '
+            f'style="animation-delay:{delay}s">{inner}</g></g>')
+
+
+def _snowflake(x: float, y: float, r: float, opacity: float = 0.92, width: float = 1.6,
+               color: str = "#9fd0ff", spin: bool = True) -> str:
+    arms = []
+    for a in range(0, 360, 60):
+        segs = [f'<line x1="0" y1="0" x2="{r:.1f}" y2="0"/>']
+        for t, br in ((0.56, 0.38), (0.84, 0.24)):
+            bx, bl = r * t, r * br
+            for s in (-1, 1):
+                segs.append(f'<line x1="{bx:.1f}" y1="0" '
+                            f'x2="{bx + bl * 0.5:.1f}" y2="{s * bl * 0.866:.1f}"/>')
+        arms.append(f'<g transform="rotate({a})">' + "".join(segs) + "</g>")
+    inner = "".join(arms)
+    if spin:
+        inner = f'<g class="rt">{inner}</g>'
+    return (f'<g transform="translate({x} {y})" stroke="{color}" stroke-width="{width}" '
+            f'stroke-linecap="round" fill="none" opacity="{opacity}">{inner}</g>')
+
+
+def _blossom(x: float, y: float, r: float, color: str = "#ff8fab", delay: float = 0) -> str:
+    petals = "".join(
+        f'<ellipse cx="0" cy="{-r * 0.62:.1f}" rx="{r * 0.42:.1f}" ry="{r * 0.62:.1f}" '
+        f'transform="rotate({a})"/>' for a in range(0, 360, 72))
+    return (f'<g transform="translate({x} {y})"><g class="f" '
+            f'style="animation-delay:{delay}s">'
+            f'<g fill="{color}">{petals}</g>'
+            f'<circle cx="0" cy="0" r="{r * 0.24:.1f}" fill="#ffd166"/>'
+            f'<circle cx="0" cy="0" r="{r * 0.1:.1f}" fill="#fff3c4" opacity="0.8"/></g></g>')
+
+
+def _lantern(x: float, y: float, s: float, color: str = "#e63946", delay: float = 0) -> str:
+    return f'''<g transform="translate({x} {y}) scale({s})">
+  <circle cx="0" cy="0" r="36" fill="url(#lglow)"/>
+  <line x1="0" y1="-52" x2="0" y2="-22" stroke="#f7c548" stroke-width="1.2" opacity="0.75"/>
+  <g class="sw" style="animation-delay:{delay}s">
+    <rect x="-9" y="-23" width="18" height="5" rx="2" fill="url(#gold)"/>
+    <ellipse cx="0" cy="-2" rx="16" ry="20" fill="url(#lbody)" stroke="{color}" stroke-opacity="0.55"/>
+    <ellipse cx="0" cy="-2" rx="9" ry="19" fill="none" stroke="#ffd166" stroke-opacity="0.32" stroke-width="1"/>
+    <ellipse cx="0" cy="-2" rx="4" ry="19" fill="none" stroke="#ffd166" stroke-opacity="0.22" stroke-width="1"/>
+    <ellipse cx="-5" cy="-11" rx="4" ry="8" fill="#ffffff" opacity="0.22"/>
+    <rect x="-9" y="17" width="18" height="5" rx="2" fill="url(#gold)"/>
+    <line x1="0" y1="22" x2="0" y2="30" stroke="#f7c548" stroke-width="1.4"/>
+    <path d="M-4 30 L0 38 L4 30 Z" fill="#ffd166" opacity="0.9"/>
+    <line x1="-2" y1="38" x2="-2" y2="47" stroke="#ffd166" stroke-width="1" opacity="0.8"/>
+    <line x1="0" y1="38" x2="0" y2="49" stroke="#ffd166" stroke-width="1" opacity="0.8"/>
+    <line x1="2" y1="38" x2="2" y2="47" stroke="#ffd166" stroke-width="1" opacity="0.8"/>
+  </g>
+</g>'''
+
+
+def _burst(cx: float, cy: float, rad: float, colors: list) -> str:
+    rays, dots = [], []
+    for i, a in enumerate(range(0, 360, 18)):
+        ar = math.radians(a)
+        c = colors[i % len(colors)]
+        r1, r2 = rad * 0.24, rad * (0.82 + 0.18 * ((i * 7) % 3) / 2)
+        rays.append(
+            f'<line class="f" style="animation-delay:{-0.25 * (i % 6):.2f}s" '
+            f'x1="{cx + r1 * math.cos(ar):.1f}" y1="{cy + r1 * math.sin(ar):.1f}" '
+            f'x2="{cx + r2 * math.cos(ar):.1f}" y2="{cy + r2 * math.sin(ar):.1f}" '
+            f'stroke="{c}" stroke-width="1.7" stroke-linecap="round" opacity="0.9"/>')
+        r3 = rad * 1.08
+        dots.append(f'<circle cx="{cx + r3 * math.cos(ar):.1f}" '
+                    f'cy="{cy + r3 * math.sin(ar):.1f}" r="1.5" fill="{c}" opacity="0.85"/>')
+    for a in range(9, 360, 36):
+        ar = math.radians(a)
+        r4 = rad * 0.55
+        dots.append(f'<circle cx="{cx + r4 * math.cos(ar):.1f}" '
+                    f'cy="{cy + r4 * math.sin(ar):.1f}" r="1.1" fill="#ffffff" opacity="0.6"/>')
+    return (f'<circle cx="{cx}" cy="{cy}" r="{rad * 1.5:.0f}" fill="url(#fglow)"/>'
+            + "".join(rays) + "".join(dots))
+
+
+def _bubble(x: float, y: float, r: float, gid: str, delay: float = 0) -> str:
+    return f'''<g class="fl" style="animation-delay:{delay}s">
+  <circle cx="{x}" cy="{y}" r="{r}" fill="url(#{gid})" stroke="#ffffff" stroke-opacity="0.45" stroke-width="1"/>
+  <path d="M{x - r * 0.62:.1f} {y - r * 0.28:.1f} A {r * 0.72:.1f} {r * 0.72:.1f} 0 0 1 {x - r * 0.12:.1f} {y - r * 0.68:.1f}" fill="none" stroke="#ffffff" stroke-opacity="0.85" stroke-width="{max(1.2, r * 0.09):.1f}" stroke-linecap="round"/>
+  <circle cx="{x + r * 0.45:.1f}" cy="{y + r * 0.42:.1f}" r="{r * 0.12:.1f}" fill="#ffffff" opacity="0.55"/>
+</g>'''
+
+
 def _motif_svg(effect: str) -> str:
-    W, H = 640, 84
-    parts = []
+    W, H = 640, 100
+    head = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
+            '<style>'
+            '.f{animation:tw 2.8s ease-in-out infinite alternate}'
+            '@keyframes tw{from{opacity:.5}to{opacity:1}}'
+            '.sw{transform-box:fill-box;transform-origin:top center;animation:sw 5s ease-in-out infinite alternate}'
+            '@keyframes sw{from{transform:rotate(-5deg)}to{transform:rotate(5deg)}}'
+            '.fl{animation:fl 6s ease-in-out infinite alternate}'
+            '@keyframes fl{from{transform:translateY(3px)}to{transform:translateY(-3px)}}'
+            '.rt{transform-box:fill-box;transform-origin:center;animation:rt 22s linear infinite}'
+            '@keyframes rt{from{transform:rotate(0)}to{transform:rotate(360deg)}}'
+            '</style>')
+    defs, body = "", []
+
     if effect == "snow":
-        for x, y, r in ((58, 26, 8), (150, 58, 5), (252, 22, 9), (352, 62, 6),
-                        (462, 26, 10), (556, 56, 6), (612, 20, 5), (104, 72, 4), (410, 74, 5)):
-            lines = "".join(
-                f'<line x1="{-r}" y1="0" x2="{r}" y2="0" transform="translate({x} {y}) rotate({a})"/>'
-                for a in (0, 60, 120))
-            parts.append(f'<g class="f" stroke="#e8f4ff" stroke-width="1.5" stroke-linecap="round" opacity="0.8">{lines}</g>')
-        for x, y, r in ((200, 40, 2), (300, 34, 1.6), (500, 44, 2.2), (70, 54, 1.5)):
-            parts.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#dbeafe" opacity="0.7"/>')
+        defs = ('<defs>'
+                '<radialGradient id="sglow" cx="50%" cy="40%" r="60%">'
+                '<stop offset="0" stop-color="#93c5fd" stop-opacity=".22"/>'
+                '<stop offset="1" stop-color="#93c5fd" stop-opacity="0"/></radialGradient>'
+                '</defs>')
+        body.append(f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#sglow)"/>')
+        body.append('<path d="M0 86 C 90 70 150 92 240 84 C 340 75 400 94 500 86 C 560 81 610 88 640 82 L640 100 L0 100 Z" fill="#bfdbfe" opacity="0.14"/>')
+        body.append('<path d="M0 94 C 110 82 190 98 300 92 C 420 86 520 98 640 90 L640 100 L0 100 Z" fill="#bfdbfe" opacity="0.10"/>')
+        for x, y, r, o, w, spin in ((108, 44, 20, 0.9, 1.8, True), (318, 32, 14, 0.75, 1.5, True),
+                                    (520, 48, 18, 0.85, 1.7, True), (58, 70, 7, 0.6, 1.2, False),
+                                    (222, 72, 6, 0.55, 1.1, False), (424, 74, 7, 0.6, 1.2, False),
+                                    (604, 24, 6, 0.55, 1.1, False), (176, 22, 4, 0.5, 1.0, False)):
+            body.append(_snowflake(x, y, r, opacity=o, width=w, spin=spin))
+        for x, y, r, d in ((86, 20, 1.8, 0), (260, 58, 1.6, -0.8), (388, 20, 2, -1.4),
+                           (470, 80, 1.6, -0.4), (574, 76, 1.8, -1.1), (150, 86, 1.4, -0.6)):
+            body.append(_spark4(x, y, r, "#9fd0ff", 0.9, delay=d))
+
     elif effect == "lantern":
-        for x, y, s, c in ((90, 30, 1.15, "#e63946"), (260, 22, 0.9, "#f4a261"),
-                           (430, 32, 1.25, "#e63946"), (585, 24, 0.95, "#f4a261")):
-            parts.append(
-                f'<g class="f" transform="translate({x} {y}) scale({s})">'
-                f'<line x1="0" y1="-26" x2="0" y2="-10" stroke="#f7c548" stroke-width="1.5"/>'
-                f'<rect x="-12" y="-10" width="24" height="28" rx="12" fill="{c}" opacity="0.92"/>'
-                f'<rect x="-7" y="-13" width="14" height="4" rx="2" fill="#f7c548"/>'
-                f'<rect x="-7" y="18" width="14" height="4" rx="2" fill="#f7c548"/>'
-                f'<line x1="0" y1="22" x2="0" y2="34" stroke="#f7c548" stroke-width="1.5"/>'
-                f'<ellipse cx="0" cy="4" rx="5" ry="8" fill="#ffd166" opacity="0.35"/></g>')
-        for x, y, r in ((175, 48, 2), (345, 56, 2.4), (510, 50, 1.8)):
-            parts.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#f7c548" opacity="0.75"/>')
+        defs = ('<defs>'
+                '<radialGradient id="lbody" cx="38%" cy="32%" r="75%">'
+                '<stop offset="0" stop-color="#ff7b6b"/><stop offset=".55" stop-color="#e63946"/>'
+                '<stop offset="1" stop-color="#a4131c"/></radialGradient>'
+                '<linearGradient id="gold" x1="0" y1="0" x2="0" y2="1">'
+                '<stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#e0a92e"/></linearGradient>'
+                '<radialGradient id="lglow" cx="50%" cy="50%" r="50%">'
+                '<stop offset="0" stop-color="#ffb703" stop-opacity=".28"/>'
+                '<stop offset="1" stop-color="#ffb703" stop-opacity="0"/></radialGradient>'
+                '</defs>')
+        for x, y, s, d in ((96, 48, 1.0, 0), (262, 42, 0.8, -1.2), (436, 52, 1.08, -2.1), (570, 40, 0.82, -0.6)):
+            body.append(_lantern(x, y, s, "#e63946", d))
+        body.append('<path d="M0 92 C 14 78 36 74 52 82 C 62 70 88 68 102 80 C 118 72 140 78 144 92 Z" fill="#f7c548" opacity="0.16"/>')
+        body.append('<path d="M640 94 C 626 82 604 78 588 86 C 578 74 552 72 538 84 C 522 76 500 82 496 94 Z" fill="#f7c548" opacity="0.16"/>')
+        for x, y, r, d in ((180, 64, 2.2, 0), (350, 30, 2, -0.9), (512, 70, 2.4, -1.5), (44, 26, 1.8, -0.5), (614, 60, 1.8, -1.9)):
+            body.append(_spark4(x, y, r, "#ffd166", 0.9, delay=d))
+
     elif effect == "petal":
-        for x, y, r, c in ((80, 34, 20, "#ff8fab"), (190, 58, -25, "#ffc2d1"),
-                           (300, 26, 35, "#ff8fab"), (420, 56, -15, "#ffd6e0"),
-                           (530, 30, 28, "#ff8fab"), (600, 62, -30, "#ffc2d1")):
-            parts.append(f'<g class="f" transform="translate({x} {y}) rotate({r})">'
-                         f'<ellipse cx="0" cy="0" rx="7" ry="3.2" fill="{c}" opacity="0.9"/>'
-                         f'<path d="M-7 0 Q0 4 7 0" stroke="#ffffff" stroke-opacity="0.35" fill="none"/></g>')
-        for x, y, r in ((140, 22, 1.6), (360, 44, 1.4), (480, 66, 1.6)):
-            parts.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ffd6e0" opacity="0.8"/>')
+        defs = ('<defs>'
+                '<linearGradient id="branch" x1="0" y1="0" x2="1" y2="0">'
+                '<stop offset="0" stop-color="#b9738a"/><stop offset="1" stop-color="#8a4a62"/></linearGradient>'
+                '<linearGradient id="pgrad" x1="0" y1="0" x2="1" y2="1">'
+                '<stop offset="0" stop-color="#ffd6e0"/><stop offset="1" stop-color="#ff8fab"/></linearGradient>'
+                '<radialGradient id="pglow" cx="50%" cy="50%" r="50%">'
+                '<stop offset="0" stop-color="#ff8fab" stop-opacity=".2"/>'
+                '<stop offset="1" stop-color="#ff8fab" stop-opacity="0"/></radialGradient>'
+                '</defs>')
+        body.append(f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#pglow)"/>')
+        body.append('<path d="M-10 86 C 70 74 120 58 190 52 C 270 45 330 26 420 28 C 500 30 560 44 650 34" fill="none" stroke="url(#branch)" stroke-width="3" stroke-linecap="round"/>')
+        body.append('<path d="M190 52 C 210 38 226 30 250 26" fill="none" stroke="url(#branch)" stroke-width="2" stroke-linecap="round"/>')
+        body.append('<path d="M330 34 C 350 46 372 52 396 54" fill="none" stroke="url(#branch)" stroke-width="2" stroke-linecap="round"/>')
+        body.append('<path d="M470 34 C 492 22 516 18 542 20" fill="none" stroke="url(#branch)" stroke-width="2" stroke-linecap="round"/>')
+        for x, y, r, c, d in ((96, 72, 15, "#ff8fab", 0), (240, 44, 13, "#ffb3c6", -0.7), (360, 32, 17, "#ff8fab", -1.4),
+                              (452, 30, 12, "#ffc2d1", -2.0), (556, 36, 15, "#ff8fab", -0.4), (624, 32, 11, "#ffb3c6", -1.1)):
+            body.append(_blossom(x, y, r, c, d))
+        for x, y, rot, s, o in ((160, 22, 24, 1.0, 0.85), (300, 70, -32, 0.9, 0.75), (410, 76, 18, 1.1, 0.8),
+                                (500, 64, -22, 0.8, 0.7), (70, 30, -40, 0.8, 0.75), (590, 76, 30, 0.9, 0.7)):
+            body.append(_anim_g(
+                f"translate({x} {y}) rotate({rot}) scale({s})",
+                f'<path d="M0 -7 C 5 -4 5 4 0 7 C -5 4 -5 -4 0 -7 Z" fill="url(#pgrad)" opacity="{o}"/>',
+                delay=-0.5 * (x % 5)))
+
     elif effect == "leaf":
-        for x, y, r, c in ((80, 36, 18, "#e9c46a"), (200, 56, -24, "#f4a261"),
-                           (320, 28, 30, "#74a57f"), (440, 58, -18, "#e9c46a"),
-                           (550, 32, 24, "#74a57f"), (612, 62, -28, "#f4a261")):
-            parts.append(f'<g class="f" transform="translate({x} {y}) rotate({r})">'
-                         f'<path d="M0 -6 C 8 -2 8 2 0 6 C -8 2 -8 -2 0 -6 Z" fill="{c}" opacity="0.88"/></g>')
-        for x, y, r in ((150, 20, 1.8), (380, 48, 1.6), (500, 66, 1.8)):
-            parts.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#f7d08a" opacity="0.75"/>')
+        defs = ('<defs>'
+                '<linearGradient id="lbr" x1="0" y1="0" x2="1" y2="0">'
+                '<stop offset="0" stop-color="#8a5a2b"/><stop offset="1" stop-color="#5f3d1e"/></linearGradient>'
+                '<linearGradient id="lgold" x1="0" y1="0" x2="1" y2="1">'
+                '<stop offset="0" stop-color="#ffe08a"/><stop offset="1" stop-color="#f4a261"/></linearGradient>'
+                '<linearGradient id="lgrn" x1="0" y1="0" x2="1" y2="1">'
+                '<stop offset="0" stop-color="#a7d7a0"/><stop offset="1" stop-color="#5c9a6b"/></linearGradient>'
+                '<linearGradient id="lred" x1="0" y1="0" x2="1" y2="1">'
+                '<stop offset="0" stop-color="#ffb37a"/><stop offset="1" stop-color="#e05a3a"/></linearGradient>'
+                '<radialGradient id="aglow" cx="50%" cy="50%" r="50%">'
+                '<stop offset="0" stop-color="#f4a261" stop-opacity=".18"/>'
+                '<stop offset="1" stop-color="#f4a261" stop-opacity="0"/></radialGradient>'
+                '</defs>')
+        body.append(f'<rect x="0" y="0" width="{W}" height="{H}" fill="url(#aglow)"/>')
+        body.append('<path d="M650 84 C 560 74 500 58 420 54 C 330 49 260 32 170 34 C 100 36 40 46 -10 40" fill="none" stroke="url(#lbr)" stroke-width="3" stroke-linecap="round"/>')
+        for x, y, rot, s, g in ((120, 58, -24, 1.1, "lgold"), (250, 40, 16, 1.0, "lred"),
+                                (380, 48, -18, 1.15, "lgold"), (500, 56, 22, 0.95, "lgrn"), (592, 62, -14, 0.85, "lred")):
+            body.append(_anim_g(
+                f"translate({x} {y}) rotate({rot}) scale({s})",
+                f'<path d="{MAPLE_PATH}" fill="url(#{g})" stroke="#ffffff" stroke-opacity="0.15"/>'
+                f'<line x1="0" y1="8" x2="0" y2="22" stroke="#8a5a2b" stroke-width="1.6" stroke-linecap="round"/>',
+                delay=-0.4 * (x % 7)))
+        for x, y, rot, s, g, o in ((70, 26, 20, 0.8, "lgold", 0.85), (200, 78, -10, 0.75, "lgrn", 0.75),
+                                   (330, 22, 30, 0.8, "lred", 0.8), (440, 84, 0, 0.7, "lgold", 0.75),
+                                   (560, 26, -18, 0.75, "lgrn", 0.8), (612, 80, 24, 0.65, "lred", 0.7)):
+            body.append(_anim_g(
+                f"translate({x} {y}) rotate({rot}) scale({s})",
+                f'<path d="{GINKGO_PATH}" fill="url(#{g})" opacity="{o}"/>'
+                f'<line x1="0" y1="8" x2="0" y2="20" stroke="#8a5a2b" stroke-width="1.4" stroke-linecap="round"/>',
+                delay=-0.5 * (x % 6)))
+
     elif effect == "firework":
-        for cx, cy, rad, c in ((120, 44, 28, "#ffd166"), (320, 34, 34, "#ff6b6b"),
-                               (500, 48, 26, "#80d0ff")):
-            rays = "".join(
-                f'<line x1="0" y1="0" x2="{rad}" y2="0" transform="rotate({a})"/>'
-                for a in range(0, 360, 30))
-            dots = "".join(
-                f'<circle cx="{rad}" cy="0" r="2" transform="rotate({a})"/>'
-                for a in range(15, 360, 60))
-            parts.append(f'<g class="f" transform="translate({cx} {cy})" stroke="{c}" '
-                         f'stroke-width="1.8" stroke-linecap="round" opacity="0.88">{rays}</g>')
-            parts.append(f'<g transform="translate({cx} {cy})" fill="#ffffff" opacity="0.7">{dots}</g>')
+        defs = ('<defs>'
+                '<radialGradient id="fglow" cx="50%" cy="50%" r="50%">'
+                '<stop offset="0" stop-color="#ffffff" stop-opacity=".22"/>'
+                '<stop offset=".45" stop-color="#ffd166" stop-opacity=".10"/>'
+                '<stop offset="1" stop-color="#ffd166" stop-opacity="0"/></radialGradient>'
+                '</defs>')
+        body.append(_burst(128, 52, 30, ["#ffd166", "#ff6b6b", "#ffe08a"]))
+        body.append(_burst(322, 46, 38, ["#ff6b6b", "#ffd166", "#c77dff"]))
+        body.append(_burst(516, 54, 28, ["#80d0ff", "#ffffff", "#ffd166"]))
+        for x, y, r, c, d in ((60, 22, 2.4, "#ffd166", 0), (220, 78, 2, "#ff6b6b", -0.6),
+                              (430, 22, 2.6, "#80d0ff", -1.2), (600, 30, 2.2, "#ffd166", -0.9),
+                              (260, 22, 1.8, "#ffffff", -1.6), (580, 82, 1.8, "#c77dff", -0.3)):
+            body.append(_spark4(x, y, r, c, 0.9, delay=d))
+
     elif effect == "moon":
-        parts.append('<circle cx="554" cy="42" r="46" fill="#ffe8a3" opacity="0.12"/>')
-        parts.append('<g class="f"><circle cx="554" cy="42" r="26" fill="#ffe8a3" opacity="0.92"/>'
-                     '<circle cx="545" cy="36" r="5" fill="#e6c97a" opacity="0.5"/>'
-                     '<circle cx="562" cy="48" r="7" fill="#e6c97a" opacity="0.4"/></g>')
-        for x, y in ((120, 40), (240, 24), (350, 54), (450, 28), (70, 62)):
-            parts.append(f'<path class="f" d="{_star_path(x, y, 4 if x % 100 < 50 else 3)}" fill="#ffd166" opacity="0.85"/>')
-        parts.append('<ellipse cx="180" cy="66" rx="60" ry="8" fill="#ffffff" opacity="0.06"/>')
-        parts.append('<ellipse cx="420" cy="70" rx="80" ry="9" fill="#ffffff" opacity="0.05"/>')
+        defs = ('<defs>'
+                '<radialGradient id="mglow" cx="50%" cy="50%" r="50%">'
+                '<stop offset="0" stop-color="#ffe8a3" stop-opacity=".38"/>'
+                '<stop offset=".55" stop-color="#ffe8a3" stop-opacity=".10"/>'
+                '<stop offset="1" stop-color="#ffe8a3" stop-opacity="0"/></radialGradient>'
+                '<radialGradient id="mbody" cx="38%" cy="32%" r="75%">'
+                '<stop offset="0" stop-color="#fffbe6"/><stop offset=".6" stop-color="#ffe8a3"/>'
+                '<stop offset="1" stop-color="#e9c46a"/></radialGradient>'
+                '</defs>')
+        body.append('<circle cx="528" cy="48" r="92" fill="url(#mglow)"/>')
+        body.append('<circle cx="528" cy="48" r="34" fill="none" stroke="#ffe8a3" stroke-opacity="0.22" stroke-width="1"/>')
+        body.append('<circle cx="528" cy="48" r="28" fill="url(#mbody)"/>')
+        body.append('<ellipse cx="518" cy="40" rx="6" ry="5" fill="#e6c97a" opacity="0.35"/>')
+        body.append('<ellipse cx="538" cy="54" rx="8" ry="6.5" fill="#e6c97a" opacity="0.28"/>')
+        body.append('<ellipse cx="524" cy="62" rx="3.6" ry="3" fill="#e6c97a" opacity="0.3"/>')
+        body.append('<g class="fl" style="animation-delay:-1.2s" fill="#ffe8a3" opacity="0.11">'
+                    '<ellipse cx="96" cy="82" rx="74" ry="10"/>'
+                    '<ellipse cx="142" cy="74" rx="40" ry="8"/>'
+                    '<ellipse cx="54" cy="74" rx="26" ry="6"/></g>')
+        body.append('<g class="fl" style="animation-delay:-2.4s" fill="#ffe8a3" opacity="0.09">'
+                    '<ellipse cx="410" cy="88" rx="86" ry="10"/>'
+                    '<ellipse cx="462" cy="80" rx="44" ry="8"/></g>')
+        body.append('<g class="fl" style="animation-delay:-0.6s" fill="#ffe8a3" opacity="0.08">'
+                    '<ellipse cx="588" cy="86" rx="52" ry="8"/></g>')
+        for x, y, r, d in ((64, 30, 4.5, 0), (150, 52, 3, -0.7), (232, 24, 3.8, -1.3),
+                           (316, 58, 3, -0.4), (400, 30, 4.2, -1.0), (462, 68, 2.6, -1.6),
+                           (590, 24, 3.2, -0.8), (100, 72, 2.4, -1.1), (612, 76, 2.4, -0.2)):
+            body.append(_spark4(x, y, r, "#ffe8a3", 0.9, delay=d))
+
     elif effect == "ember":
-        for x, y, r, c in ((70, 48, 5, "#ffb703"), (160, 28, 3.5, "#ff7518"),
-                           (260, 58, 4.5, "#ffd166"), (350, 36, 3, "#ff7518"),
-                           (460, 54, 5, "#ffb703"), (550, 30, 4, "#ffd166"), (612, 58, 3, "#ff7518")):
-            parts.append(f'<path class="f" d="{_star_path(x, y, r)}" fill="{c}" opacity="0.9"/>')
-        for x, y, r in ((115, 66, 2), (210, 44, 1.6), (305, 22, 1.8), (410, 70, 2), (505, 46, 1.6)):
-            parts.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ff7518" opacity="0.7"/>')
+        defs = ('<defs>'
+                '<radialGradient id="eglow" cx="50%" cy="100%" r="70%">'
+                '<stop offset="0" stop-color="#ff8c1a" stop-opacity=".42"/>'
+                '<stop offset=".55" stop-color="#ff7518" stop-opacity=".14"/>'
+                '<stop offset="1" stop-color="#ff7518" stop-opacity="0"/></radialGradient>'
+                '<linearGradient id="flame" x1="0" y1="1" x2="0" y2="0">'
+                '<stop offset="0" stop-color="#ff6a00" stop-opacity=".85"/>'
+                '<stop offset=".55" stop-color="#ffb703" stop-opacity=".75"/>'
+                '<stop offset="1" stop-color="#ffe08a" stop-opacity=".25"/></linearGradient>'
+                '<radialGradient id="emg" cx="50%" cy="50%" r="50%">'
+                '<stop offset="0" stop-color="#ffd166" stop-opacity=".9"/>'
+                '<stop offset="1" stop-color="#ff7518" stop-opacity="0"/></radialGradient>'
+                '</defs>')
+        body.append('<ellipse cx="320" cy="104" rx="250" ry="66" fill="url(#eglow)"/>')
+        body.append(_anim_g(
+            "translate(320 100) scale(1.5)",
+            '<path d="M0 0 C -22 -14 -19 -38 -2 -54 C 3 -40 18 -34 15 -16 C 13 -7 6 0 0 0 Z" fill="url(#flame)" opacity="0.9"/>',
+            delay=0))
+        body.append(_anim_g(
+            "translate(320 100) scale(1.05)",
+            '<path d="M0 0 C -14 -10 -12 -26 -1 -38 C 3 -27 11 -22 9 -11 C 8 -5 4 0 0 0 Z" fill="#ffb703" opacity="0.9"/>',
+            delay=-0.8))
+        body.append(_anim_g(
+            "translate(320 100) scale(0.62)",
+            '<path d="M0 0 C -9 -7 -7 -16 -1 -24 C 2 -17 7 -13 5 -7 C 4 -3 2 0 0 0 Z" fill="#ffe08a" opacity="0.95"/>',
+            delay=-1.5))
+        for x, s, o, d in ((232, 0.6, 0.55, -0.4), (402, 0.68, 0.6, -1.1),
+                           (166, 0.42, 0.45, -1.7), (474, 0.45, 0.45, -0.9)):
+            body.append(_anim_g(
+                f"translate({x} 100) scale({s})",
+                f'<path d="M0 0 C -16 -16 -8 -34 0 -46 C 4 -33 15 -25 10 -10 C 8 -4 4 0 0 0 Z" fill="url(#flame)" opacity="{o}"/>',
+                delay=d))
+        for x, y, r, c in ((70, 62, 2.6, "#ffb703"), (128, 34, 2, "#ff7518"), (186, 72, 2.4, "#ffd166"),
+                           (236, 40, 1.8, "#ff7518"), (388, 30, 2.4, "#ffb703"), (438, 66, 2.2, "#ffd166"),
+                           (492, 42, 2, "#ff7518"), (548, 70, 2.6, "#ffb703"), (596, 36, 2, "#ffd166"),
+                           (92, 22, 1.6, "#ffd166"), (412, 78, 1.8, "#ff7518"), (574, 20, 1.6, "#ff7518")):
+            d = -0.35 * (x % 8)
+            body.append(f'<circle class="f" style="animation-delay:{d:.2f}s" cx="{x}" cy="{y}" r="{r * 3:.1f}" fill="url(#emg)" opacity="0.55"/>')
+            body.append(f'<circle class="f" style="animation-delay:{d:.2f}s" cx="{x}" cy="{y}" r="{r}" fill="{c}" opacity="0.95"/>')
+
     elif effect == "bubble":
-        for x, y, r, c in ((90, 44, 14, "#ffd166"), (200, 30, 9, "#ff8fab"),
-                           (310, 52, 17, "#80d0ff"), (430, 32, 11, "#c77dff"),
-                           (545, 50, 15, "#74c69d")):
-            parts.append(f'<g class="f"><circle cx="{x}" cy="{y}" r="{r}" fill="{c}" fill-opacity="0.18" '
-                         f'stroke="{c}" stroke-opacity="0.65"/>'
-                         f'<circle cx="{x-r*0.35}" cy="{y-r*0.35}" r="{r*0.22}" fill="#ffffff" opacity="0.55"/></g>')
+        cols = [("#ffd166", "bg1"), ("#ff8fab", "bg2"), ("#80d0ff", "bg3"), ("#c77dff", "bg4"), ("#74c69d", "bg5")]
+        defs = '<defs>' + "".join(
+            f'<radialGradient id="{gid}" cx="36%" cy="30%" r="78%">'
+            f'<stop offset="0" stop-color="#ffffff" stop-opacity=".38"/>'
+            f'<stop offset=".38" stop-color="#ffffff" stop-opacity=".06"/>'
+            f'<stop offset=".78" stop-color="{c}" stop-opacity=".16"/>'
+            f'<stop offset="1" stop-color="{c}" stop-opacity=".62"/></radialGradient>'
+            for c, gid in cols) + '</defs>'
+        for x, y, r, gid, d in ((84, 54, 19, "bg1", 0), (190, 34, 11, "bg2", -1.2), (296, 60, 23, "bg3", -0.4),
+                                (408, 38, 14, "bg4", -1.8), (512, 56, 20, "bg5", -0.9), (602, 32, 10, "bg1", -2.2)):
+            body.append(_bubble(x, y, r, gid, d))
+        for x, y, r, gid in ((140, 78, 5, "bg3"), (248, 20, 4, "bg1"), (358, 80, 6, "bg2"), (464, 22, 4, "bg4"), (562, 80, 5, "bg5")):
+            body.append(_bubble(x, y, r, gid, -1.0))
+        for x, y, r, c, d in ((56, 24, 2.6, "#ffd166", 0), (232, 52, 2.2, "#ff8fab", -0.8), (360, 26, 2.8, "#80d0ff", -1.5),
+                              (470, 72, 2.2, "#c77dff", -0.5), (588, 66, 2.4, "#74c69d", -1.1)):
+            body.append(_spark4(x, y, r, c, 0.9, delay=d))
+
     else:  # star
-        pts = [(70, 40), (180, 26), (300, 52), (420, 28), (540, 46), (610, 60)]
-        poly = " ".join(f"{x},{y}" for x, y in pts)
-        parts.append(f'<polyline points="{poly}" fill="none" stroke="#8b7cf6" stroke-opacity="0.55" stroke-width="1.2"/>')
+        defs = ('<defs>'
+                '<linearGradient id="neb" x1="0" y1="0" x2="1" y2="0">'
+                '<stop offset="0" stop-color="#8b7cf6" stop-opacity="0"/>'
+                '<stop offset=".5" stop-color="#8b7cf6" stop-opacity=".20"/>'
+                '<stop offset="1" stop-color="#4cc9f0" stop-opacity="0"/></linearGradient>'
+                '<radialGradient id="sgl" cx="50%" cy="50%" r="50%">'
+                '<stop offset="0" stop-color="#b9a8ff" stop-opacity=".75"/>'
+                '<stop offset="1" stop-color="#b9a8ff" stop-opacity="0"/></radialGradient>'
+                '</defs>')
+        body.append(f'<rect x="0" y="30" width="{W}" height="40" fill="url(#neb)"/>')
+        pts = [(72, 54), (176, 32), (286, 58), (396, 30), (506, 50), (606, 64)]
+        body.append('<polyline points="' + " ".join(f"{x},{y}" for x, y in pts)
+                    + '" fill="none" stroke="#b9a8ff" stroke-opacity="0.45" stroke-width="1.2" stroke-dasharray="3 4"/>')
         for i, (x, y) in enumerate(pts):
-            parts.append(f'<path class="f" d="{_star_path(x, y, 5 if i % 2 == 0 else 3.5)}" fill="#b9a8ff" opacity="0.9"/>')
-            parts.append(f'<circle cx="{x}" cy="{y}" r="1.6" fill="#ffffff" opacity="0.8"/>')
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
-            '<style>.f{animation:tw 2.8s ease-in-out infinite alternate}'
-            '@keyframes tw{from{opacity:.55}to{opacity:1}}</style>'
-            + "".join(parts) + '</svg>\n')
+            r = 5.5 if i % 2 == 0 else 4
+            body.append(f'<circle cx="{x}" cy="{y}" r="{r * 3.2:.1f}" fill="url(#sgl)" opacity="0.5"/>')
+            body.append(_spark4(x, y, r, "#e6e0ff", 0.95, delay=-0.4 * i))
+        for x, y, r, c, d in ((120, 76, 2.2, "#b9a8ff", 0), (232, 20, 1.8, "#ffffff", -0.7), (338, 76, 2.4, "#80d0ff", -1.3),
+                              (448, 20, 2, "#b9a8ff", -0.4), (560, 26, 2.2, "#ffffff", -1.0), (632, 40, 1.8, "#80d0ff", -1.6),
+                              (36, 36, 1.8, "#b9a8ff", -0.9), (300, 16, 1.4, "#ffffff", -1.2)):
+            body.append(_spark4(x, y, r, c, 0.85, delay=d))
+
+    return head + defs + "".join(body) + '</svg>\n'
 
 
-def write_motifs() -> bool:
-    changed = False
+def write_motifs() -> tuple[dict, bool]:
+    """Write festival decoration SVGs with content-hashed filenames (cache-proof)."""
+    os.makedirs(MOTIF_DIR, exist_ok=True)
+    names, keep, changed = {}, set(), False
     for effect in MOTIF_EFFECTS:
-        changed |= _write_if_changed(os.path.join(MOTIF_DIR, f"{effect}.svg"), _motif_svg(effect))
-    return changed
+        svg = _motif_svg(effect)
+        fname = f"{effect}-{_hash(svg)}.svg"
+        keep.add(fname)
+        names[effect] = fname
+        changed |= _write_if_changed(os.path.join(MOTIF_DIR, fname), svg)
+    for f in os.listdir(MOTIF_DIR):
+        if f.endswith(".svg") and f not in keep:
+            os.remove(os.path.join(MOTIF_DIR, f))
+            changed = True
+    return names, changed
+
 
 # --------------------------------------------------------------- Themed cards
 
@@ -549,7 +810,7 @@ def _header_img(fname: str, alt: str) -> str:
             f'</p>')
 
 
-def build_festival_section(key: str, today: dt.date) -> str:
+def build_festival_section(key: str, today: dt.date, motif_file: str) -> str:
     t = THEMES[key]
     effect = effect_of(key)
     banner = (f"https://capsule-render.vercel.app/api?type=waving&height=190"
@@ -566,7 +827,7 @@ def build_festival_section(key: str, today: dt.date) -> str:
         badges.append(f'<img src="{_badge("NEXT", f"{next_name} · {next_days}d", "30363d")}" alt="NEXT" />')
     badge_row = '<p align="center">\n  ' + "\n  ".join(badges) + "\n</p>"
     motif = (f'<p align="center">\n'
-             f'  <img width="560" src="assets/festival/{effect}.svg" alt="" />\n'
+             f'  <img width="560" src="assets/festival/{motif_file}" alt="" />\n'
              f'</p>')
     return (f'<p align="center">\n  <img width="100%" src="{banner}" alt="TEARLESSVVOID" />\n</p>\n\n'
             f'{badge_row}\n\n{motif}\n\n'
@@ -622,13 +883,14 @@ def main():
     changed |= write_theme_css(key)
     headers, h_changed = write_headers(key)
     changed |= h_changed
-    changed |= write_motifs()
+    motif_files, m_changed = write_motifs()
+    changed |= m_changed
     repo_files, act_files, c_changed = write_cards(key, snap)
     changed |= c_changed
 
     with open(README_PATH, encoding="utf-8") as f:
         readme = f.read()
-    new_readme = replace_section(readme, "FESTIVAL", build_festival_section(key, TODAY))
+    new_readme = replace_section(readme, "FESTIVAL", build_festival_section(key, TODAY, motif_files[effect_of(key)]))
     new_readme = replace_section(new_readme, "PORTAL", build_portal_section(key, headers))
     new_readme = replace_section(new_readme, "REPOS", build_repos_section(headers, repo_files))
     new_readme = replace_section(new_readme, "ACTIVITY", build_activity_section(headers, act_files))
