@@ -397,6 +397,8 @@ h2::after {
   font-size: 0.78rem;
   color: var(--muted);
   margin-right: 8px;
+  display: inline-block;
+  min-width: 7.6em;
 }
 .activity a {
   color: var(--accent);

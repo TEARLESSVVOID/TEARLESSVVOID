@@ -226,7 +226,7 @@ def _norm_activity(e: dict) -> dict | None:
     full = e["repo"]["name"]
     when = (dt.datetime.strptime(e["created_at"], "%Y-%m-%dT%H:%M:%SZ")
             .replace(tzinfo=dt.timezone.utc).astimezone(TZ_BJ))
-    return {"date": when.strftime("%m-%d"), "verb": text,
+    return {"date": f"{MONTHS_EN[when.month - 1]} {when.day:02d} {when:%H:%M}", "verb": text,
             "repo": full.split("/")[-1], "repo_url": f"https://github.com/{full}"}
 
 
@@ -443,8 +443,9 @@ def _repo_card_svg(r: dict, accent: str) -> str:
     lang = r.get("language") or ""
     stars = r.get("stars") or 0
     try:
-        when = (dt.datetime.strptime(r.get("pushed_at") or "", "%Y-%m-%dT%H:%M:%SZ")
-                .replace(tzinfo=dt.timezone.utc).astimezone(TZ_BJ)).strftime("%b %d")
+        w = (dt.datetime.strptime(r.get("pushed_at") or "", "%Y-%m-%dT%H:%M:%SZ")
+             .replace(tzinfo=dt.timezone.utc).astimezone(TZ_BJ))
+        when = f"{MONTHS_EN[w.month - 1]} {w.day:02d} {w:%H:%M}"
     except Exception:
         when = "—"
     pill, star_x = "", 20
@@ -478,15 +479,15 @@ def _repo_card_svg(r: dict, accent: str) -> str:
 
 def _activity_row_svg(a: dict, accent: str) -> str:
     date, verb, repo = a["date"], a["verb"], a["repo"]
-    repo_x = 104 + int(len(verb) * 7.1) + 10
+    repo_x = 132 + int(len(verb) * 7.1) + 10
     if len(repo) > 34:
         repo = repo[:33] + "…"
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="860" height="38" viewBox="0 0 860 38" role="img" aria-label="{_esc(date + ' ' + verb + ' ' + repo)}">
   <rect x="0.5" y="0.5" width="859" height="37" rx="9" fill="#0d1117" stroke="#ffffff" stroke-opacity="0.08"/>
   <rect x="1" y="8" width="3" height="22" rx="1.5" fill="{accent}"/>
   <text x="18" y="24" font-family="Consolas,Menlo,monospace" font-size="12" fill="#8b90a0">{date}</text>
-  <path d="{_star_path(88, 19, 5)}" fill="{accent}"/>
-  <text x="104" y="24" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#c9d1d9">{_esc(verb)}</text>
+  <path d="{_star_path(116, 19, 5)}" fill="{accent}"/>
+  <text x="132" y="24" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#c9d1d9">{_esc(verb)}</text>
   <text x="{repo_x}" y="24" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="{accent}">{_esc(repo)}</text>
 </svg>
 '''

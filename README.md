@@ -33,9 +33,9 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/TEARLESSVVOID/grzyClothTool"><img width="410" src="assets/cards/repo-01-ec2730ed.svg" alt="grzyClothTool" /></a>&nbsp; <a href="https://github.com/TEARLESSVVOID/wk_wars2x"><img width="410" src="assets/cards/repo-02-41243daa.svg" alt="wk_wars2x" /></a><br>
-  <a href="https://github.com/TEARLESSVVOID/txAdmin"><img width="410" src="assets/cards/repo-03-2a13f407.svg" alt="txAdmin" /></a>&nbsp; <a href="https://github.com/TEARLESSVVOID/fivepd_v2"><img width="410" src="assets/cards/repo-04-afb15060.svg" alt="fivepd_v2" /></a><br>
-  <a href="https://github.com/TEARLESSVVOID/FiveM-velvet_keys"><img width="410" src="assets/cards/repo-05-9c27d339.svg" alt="FiveM-velvet_keys" /></a>&nbsp; <a href="https://github.com/TEARLESSVVOID/FiveM-background_radio_chatter"><img width="410" src="assets/cards/repo-06-3b100eda.svg" alt="FiveM-background_radio_chatter" /></a>
+  <a href="https://github.com/TEARLESSVVOID/grzyClothTool"><img width="410" src="assets/cards/repo-01-bb4036e3.svg" alt="grzyClothTool" /></a>&nbsp; <a href="https://github.com/TEARLESSVVOID/wk_wars2x"><img width="410" src="assets/cards/repo-02-04e79006.svg" alt="wk_wars2x" /></a><br>
+  <a href="https://github.com/TEARLESSVVOID/txAdmin"><img width="410" src="assets/cards/repo-03-08ca0db5.svg" alt="txAdmin" /></a>&nbsp; <a href="https://github.com/TEARLESSVVOID/fivepd_v2"><img width="410" src="assets/cards/repo-04-f8a70729.svg" alt="fivepd_v2" /></a><br>
+  <a href="https://github.com/TEARLESSVVOID/FiveM-velvet_keys"><img width="410" src="assets/cards/repo-05-c17408ce.svg" alt="FiveM-velvet_keys" /></a>&nbsp; <a href="https://github.com/TEARLESSVVOID/FiveM-background_radio_chatter"><img width="410" src="assets/cards/repo-06-187fb909.svg" alt="FiveM-background_radio_chatter" /></a>
 </p>
 <!-- REPOS:END -->
 
@@ -45,12 +45,12 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/grzybeek/grzyClothTool"><img width="100%" src="assets/cards/act-01-e0939453.svg" alt="12-25 starred grzyClothTool" /></a><br>
-  <a href="https://github.com/TEARLESSVVOID/grzyClothTool"><img width="100%" src="assets/cards/act-02-f307b5a1.svg" alt="12-25 pushed 1 commit to grzyClothTool" /></a><br>
-  <a href="https://github.com/grzybeek/grzyClothTool"><img width="100%" src="assets/cards/act-03-db330fb3.svg" alt="12-25 opened a pull request on grzyClothTool" /></a><br>
-  <a href="https://github.com/dexyfex/CodeWalker"><img width="100%" src="assets/cards/act-04-f79304f5.svg" alt="12-22 forked CodeWalker" /></a><br>
-  <a href="https://github.com/TomGrobbe/vMenu"><img width="100%" src="assets/cards/act-05-66602a56.svg" alt="12-09 starred vMenu" /></a><br>
-  <a href="https://github.com/TEARLESSVVOID/txAdmin"><img width="100%" src="assets/cards/act-06-11f78e43.svg" alt="12-07 published a release of txAdmin" /></a>
+  <a href="https://github.com/grzybeek/grzyClothTool"><img width="100%" src="assets/cards/act-01-7855283b.svg" alt="Dec 25 18:10 starred grzyClothTool" /></a><br>
+  <a href="https://github.com/TEARLESSVVOID/grzyClothTool"><img width="100%" src="assets/cards/act-02-ad85c6f9.svg" alt="Dec 25 15:06 pushed 1 commit to grzyClothTool" /></a><br>
+  <a href="https://github.com/grzybeek/grzyClothTool"><img width="100%" src="assets/cards/act-03-3aed1dc5.svg" alt="Dec 25 15:19 opened a pull request on grzyClothTool" /></a><br>
+  <a href="https://github.com/dexyfex/CodeWalker"><img width="100%" src="assets/cards/act-04-1ae59fc7.svg" alt="Dec 22 08:17 forked CodeWalker" /></a><br>
+  <a href="https://github.com/TomGrobbe/vMenu"><img width="100%" src="assets/cards/act-05-fbc1c5de.svg" alt="Dec 09 20:05 starred vMenu" /></a><br>
+  <a href="https://github.com/TEARLESSVVOID/txAdmin"><img width="100%" src="assets/cards/act-06-5627c203.svg" alt="Dec 07 17:06 published a release of txAdmin" /></a>
 </p>
 <!-- ACTIVITY:END -->
 

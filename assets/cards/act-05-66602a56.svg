@@ -1,8 +1,0 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="860" height="38" viewBox="0 0 860 38" role="img" aria-label="12-09 starred vMenu">
-  <rect x="0.5" y="0.5" width="859" height="37" rx="9" fill="#0d1117" stroke="#ffffff" stroke-opacity="0.08"/>
-  <rect x="1" y="8" width="3" height="22" rx="1.5" fill="#c1121f"/>
-  <text x="18" y="24" font-family="Consolas,Menlo,monospace" font-size="12" fill="#8b90a0">12-09</text>
-  <path d="M88 14L89.4 17.6L93 19L89.4 20.4L88 24L86.6 20.4L83 19L86.6 17.6Z" fill="#c1121f"/>
-  <text x="104" y="24" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#c9d1d9">starred</text>
-  <text x="163" y="24" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#c1121f">vMenu</text>
-</svg>

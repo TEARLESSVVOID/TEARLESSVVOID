@@ -355,8 +355,7 @@ function repoCard(x) {
     : "";
   const starCount = x.stars ?? x.stargazers_count ?? 0;
   const stars = starCount ? `<span class="meta-item">★ ${starCount}</span>` : "";
-  const updated = new Date(x.pushed_at).toLocaleDateString("en-US",
-    { month: "short", day: "2-digit", timeZone: "Asia/Shanghai" });
+  const updated = fmtDateTime(x.pushed_at);
   const desc = x.description ? esc(x.description) : "No description";
   return `<a class="repo-card" href="${x.html_url}" target="_blank" rel="noopener">
     <span class="repo-name">${esc(x.name)} ↗</span>
@@ -433,18 +432,30 @@ const EVENT_TEXT = {
   PublicEvent: () => "open-sourced",
 };
 
-/* Normalize "12-25" or "12/25" into "Dec 25" */
+/* Format an ISO timestamp as "Dec 25 19:07" (Beijing time) */
+function fmtDateTime(iso) {
+  const d = new Date(iso);
+  if (isNaN(d)) return "—";
+  const date = d.toLocaleDateString("en-US",
+    { month: "short", day: "2-digit", timeZone: "Asia/Shanghai" });
+  const time = d.toLocaleTimeString("en-GB",
+    { hour: "2-digit", minute: "2-digit", hour12: false, timeZone: "Asia/Shanghai" });
+  return `${date} ${time}`;
+}
+
+/* Normalize "12-25", "12-25 19:07" or "Dec 25 19:07" into "Dec 25 19:07" */
 function niceDate(md) {
-  const [m, d] = String(md).replace("/", "-").split("-").map(Number);
-  if (!m || !d) return md;
-  return `${MONTHS_EN[m - 1]} ${String(d).padStart(2, "0")}`;
+  const s = String(md);
+  if (/^[A-Za-z]/.test(s)) return s;
+  const [dayPart, timePart] = s.split(" ");
+  const [m, d] = dayPart.replace("/", "-").split("-").map(Number);
+  if (!m || !d) return s;
+  return `${MONTHS_EN[m - 1]} ${String(d).padStart(2, "0")}${timePart ? " " + timePart : ""}`;
 }
 
 function eventRow(e) {
-  const date = new Date(e.created_at).toLocaleDateString("en-US",
-    { month: "2-digit", day: "2-digit", timeZone: "Asia/Shanghai" }).replace("/", "-");
   return {
-    date,
+    date: fmtDateTime(e.created_at),
     verb: EVENT_TEXT[e.type](e),
     repo: e.repo.name.split("/")[1],
     repo_url: `https://github.com/${e.repo.name}`,

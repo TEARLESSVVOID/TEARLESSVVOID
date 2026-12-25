@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="38" viewBox="0 0 860 38" role="img" aria-label="Dec 07 17:06 published a release of txAdmin">
+  <rect x="0.5" y="0.5" width="859" height="37" rx="9" fill="#0d1117" stroke="#ffffff" stroke-opacity="0.08"/>
+  <rect x="1" y="8" width="3" height="22" rx="1.5" fill="#c1121f"/>
+  <text x="18" y="24" font-family="Consolas,Menlo,monospace" font-size="12" fill="#8b90a0">Dec 07 17:06</text>
+  <path d="M116 14L117.4 17.6L121 19L117.4 20.4L116 24L114.6 20.4L111 19L114.6 17.6Z" fill="#c1121f"/>
+  <text x="132" y="24" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#c9d1d9">published a release of</text>
+  <text x="298" y="24" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="#c1121f">txAdmin</text>
+</svg>
