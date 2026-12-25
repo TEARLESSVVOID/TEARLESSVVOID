@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>TEARLESSVVOID ✦ 虚无漫游</title>
 <meta name="description" content="TEARLESSVVOID 的个人主页 —— 于虚无之中，用 AI 构建。主题随节日自动切换。">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌌</text></svg>">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20fill='%238b7cf6'%20d='M12%202l2.2%207.8L22%2012l-7.8%202.2L12%2022l-2.2-7.8L2%2012l7.8-2.2z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
 </head>
 <body>
@@ -17,28 +17,33 @@
   <p class="kicker">GITHUB · PROFILE</p>
   <h1>TEARLESSVVOID</h1>
   <p class="tagline">AI-driven developer · 于虚无之中，用 AI 构建星图</p>
-  <div class="ribbon" id="festival-ribbon" hidden>
-    <span class="ribbon-emoji" id="f-emoji"></span>
-    <span class="ribbon-name" id="f-name"></span>
-    <span class="ribbon-sep">·</span>
-    <span class="ribbon-tagline" id="f-tagline"></span>
-  </div>
   <div class="hero-links">
     <a class="btn" href="https://github.com/TEARLESSVVOID" target="_blank" rel="noopener">GitHub</a>
     <a class="btn ghost" href="https://github.com/TEARLESSVVOID?tab=repositories" target="_blank" rel="noopener">Repositories</a>
+  </div>
+
+  <div class="festival" id="festival-card" hidden>
+    <div class="festival-head">
+      <svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
+      <span class="festival-name" id="f-name"></span>
+      <span class="festival-date" id="f-date"></span>
+      <span class="festival-countdown" id="f-next" hidden></span>
+    </div>
+    <p class="festival-tagline" id="f-tagline"></p>
+    <p class="festival-detail" id="f-detail"></p>
   </div>
 </header>
 
 <main>
   <section>
-    <h2>🗂️ 最近更新的仓库</h2>
+    <h2><svg class="h-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>最近更新的仓库</h2>
     <div class="grid" id="repo-grid">
       <div class="placeholder">正在从 GitHub 拉取…</div>
     </div>
   </section>
 
   <section>
-    <h2>⚡ 最近动态</h2>
+    <h2><svg class="h-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>最近动态</h2>
     <ul class="activity" id="activity-list">
       <li class="placeholder">正在从 GitHub 拉取…</li>
     </ul>

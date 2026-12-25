@@ -79,23 +79,58 @@ h1 {
 
 .tagline { color: var(--muted); font-size: 0.98rem; }
 
-.ribbon {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 6px;
-  padding: 9px 18px;
-  border-radius: 999px;
-  border: 1px solid color-mix(in srgb, var(--accent) 55%, transparent);
-  background: color-mix(in srgb, var(--accent) 12%, transparent);
-  box-shadow: 0 6px 26px color-mix(in srgb, var(--accent) 22%, transparent);
-  font-size: 0.92rem;
+.festival {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+  padding: 22px 26px;
+  border-radius: 16px;
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  background: color-mix(in srgb, var(--accent) 8%, transparent);
+  box-shadow: 0 10px 40px color-mix(in srgb, var(--accent) 16%, transparent);
+  max-width: 560px;
+  text-align: left;
   transition: border-color 1s ease, background 1s ease, box-shadow 1s ease;
 }
-.ribbon-emoji { font-size: 1.15rem; }
-.ribbon-name { font-weight: 700; }
-.ribbon-sep { color: var(--muted); }
-.ribbon-tagline { color: var(--muted); }
+.festival-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.spark {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  fill: var(--accent);
+  filter: drop-shadow(0 0 6px color-mix(in srgb, var(--accent) 60%, transparent));
+  transition: fill 1s ease;
+}
+.festival-name { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.02em; }
+.festival-date { color: var(--muted); font-size: 0.85rem; }
+.festival-countdown {
+  margin-left: auto;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  background: color-mix(in srgb, var(--accent) 20%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+  transition: background 1s ease, border-color 1s ease;
+}
+.festival-tagline { font-size: 0.95rem; }
+.festival-detail {
+  color: var(--muted);
+  font-size: 0.85rem;
+  line-height: 1.7;
+}
+.h-ico {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  fill: var(--accent);
+  transition: fill 1s ease;
+}
 
 .hero-links { display: flex; gap: 12px; margin-top: 10px; }
 
@@ -206,7 +241,14 @@ h2::after {
   transition: background 0.2s ease;
 }
 .activity li:not(.placeholder):hover { background: var(--card); }
-.act-emoji { margin-right: 6px; }
+.act-ico {
+  width: 12px;
+  height: 12px;
+  fill: var(--accent);
+  margin-right: 6px;
+  vertical-align: -1px;
+  transition: fill 1s ease;
+}
 .act-date {
   font-family: "JetBrains Mono", Consolas, monospace;
   font-size: 0.78rem;
@@ -243,5 +285,6 @@ footer {
 
 @media (max-width: 640px) {
   .hero { padding-top: 64px; }
-  .ribbon { flex-wrap: wrap; justify-content: center; }
+  .festival { max-width: 100%; }
+  .festival-countdown { margin-left: 0; }
 }

@@ -1,8 +1,13 @@
 {
   "key": "shengdan",
   "name": "圣诞",
-  "emoji": "🎄",
   "tagline": "Merry Christmas · 平安喜乐",
+  "detail": "铃儿响叮当，长袜里藏着惊喜。愿平安与快乐与你同在。",
+  "date_label": "12月24日至26日",
   "accent": "#c1121f",
-  "gradient": "0:c1121f,100:2a9d8f"
+  "gradient": "0:c1121f,100:2a9d8f",
+  "next": {
+    "name": "跨年夜",
+    "in_days": 6
+  }
 }
