@@ -578,7 +578,6 @@ def build_portal_section(key: str, headers: dict) -> str:
     return (f'{_header_img(headers["portal"], "STELLAR PORTAL")}\n\n'
             f'<p align="center">\n'
             f'  <a href="{SITE_URL}"><img src="{_badge("STELLAR PORTAL", "tearlessvvoid.github.io/TEARLESSVVOID", accent, logo="githubpages")}" alt="STELLAR PORTAL" /></a>\n'
-            f'  <img src="https://komarev.com/ghpvc/?username={OWNER}&color={accent}&style=for-the-badge&label=VISITORS" alt="VISITORS" />\n'
             f'</p>')
 
 

@@ -23,7 +23,6 @@
 
 <p align="center">
   <a href="https://tearlessvvoid.github.io/TEARLESSVVOID/"><img src="https://img.shields.io/badge/STELLAR%20PORTAL-tearlessvvoid.github.io%2FTEARLESSVVOID-c1121f?style=for-the-badge&labelColor=0d1117&logo=githubpages&logoColor=white" alt="STELLAR PORTAL" /></a>
-  <img src="https://komarev.com/ghpvc/?username=TEARLESSVVOID&color=c1121f&style=for-the-badge&label=VISITORS" alt="VISITORS" />
 </p>
 <!-- PORTAL:END -->
 
