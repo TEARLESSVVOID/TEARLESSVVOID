@@ -1,5 +1,16 @@
 /* TEARLESSVVOID · 虚无漫游 —— 星空背景 + 节日主题 + GitHub 动态渲染 */
 const OWNER = "TEARLESSVVOID";
+
+/* 刷新后始终回到页面顶部：关闭浏览器滚动位置恢复 + 立即置顶 */
+if ("scrollRestoration" in history) history.scrollRestoration = "manual";
+const jumpTop = () => {
+  document.documentElement.style.scrollBehavior = "auto";
+  window.scrollTo(0, 0);
+  document.documentElement.style.scrollBehavior = "";
+};
+jumpTop();
+addEventListener("pageshow", jumpTop);
+addEventListener("DOMContentLoaded", jumpTop);
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

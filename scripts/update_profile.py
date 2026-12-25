@@ -21,6 +21,7 @@ SITE_URL = "https://tearlessvvoid.github.io/TEARLESSVVOID/"
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 README_PATH = os.path.join(ROOT, "README.md")
 FESTIVAL_JSON_PATH = os.path.join(ROOT, "docs", "festival.json")
+THEME_CSS_PATH = os.path.join(ROOT, "docs", "theme.css")
 HEADERS_DIR = os.path.join(ROOT, "assets", "headers")
 
 TZ_BJ = dt.timezone(dt.timedelta(hours=8))
@@ -344,6 +345,21 @@ def write_festival_json(key: str, today: dt.date) -> bool:
         return True
     return False
 
+def write_theme_css(key: str) -> bool:
+    """把当日主题色提前写进 CSS，页面首帧即为节日色，避免刷新时闪回默认色。"""
+    accent = THEMES[key]["accent"]
+    new = ("/* 由 scripts/update_profile.py 自动生成，请勿手改 */\n"
+           f":root {{ --accent: {accent}; }}\n")
+    old = None
+    if os.path.exists(THEME_CSS_PATH):
+        with open(THEME_CSS_PATH, encoding="utf-8") as f:
+            old = f.read()
+    if new != old:
+        with open(THEME_CSS_PATH, "w", encoding="utf-8", newline="\n") as f:
+            f.write(new)
+        return True
+    return False
+
 # --------------------------------------------------------------- 主流程
 
 
@@ -360,6 +376,7 @@ def main():
         readme = f.read()
 
     changed = write_festival_json(key, TODAY)
+    changed |= write_theme_css(key)
     changed |= write_headers(key)
     new_readme = replace_section(readme, "FESTIVAL", build_festival_section(key, TODAY))
     new_readme = replace_section(new_readme, "REPOS", build_repos_section())
