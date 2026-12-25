@@ -33,8 +33,8 @@
 
 <p align="center">
   <a href="https://github.com/TEARLESSVVOID/CodeWalker-CN"><img width="410" src="assets/cards/repo-01-be550654.svg" alt="CodeWalker-CN" /></a>&nbsp; <a href="https://github.com/TEARLESSVVOID/grzyClothTool"><img width="410" src="assets/cards/repo-02-bb4036e3.svg" alt="grzyClothTool" /></a><br>
-  <a href="https://github.com/TEARLESSVVOID/wk_wars2x"><img width="410" src="assets/cards/repo-03-04e79006.svg" alt="wk_wars2x" /></a>&nbsp; <a href="https://github.com/TEARLESSVVOID/txAdmin"><img width="410" src="assets/cards/repo-04-08ca0db5.svg" alt="txAdmin" /></a><br>
-  <a href="https://github.com/TEARLESSVVOID/fivepd_v2"><img width="410" src="assets/cards/repo-05-f8a70729.svg" alt="fivepd_v2" /></a>&nbsp; <a href="https://github.com/TEARLESSVVOID/FiveM-velvet_keys"><img width="410" src="assets/cards/repo-06-c17408ce.svg" alt="FiveM-velvet_keys" /></a>
+  <a href="https://github.com/TEARLESSVVOID/wk_wars2x"><img width="410" src="assets/cards/repo-03-04e79006.svg" alt="wk_wars2x" /></a>&nbsp; <a href="https://github.com/TEARLESSVVOID/unslop-Backup"><img width="410" src="assets/cards/repo-04-719c8889.svg" alt="unslop-Backup" /></a><br>
+  <a href="https://github.com/TEARLESSVVOID/txAdmin"><img width="410" src="assets/cards/repo-05-08ca0db5.svg" alt="txAdmin" /></a>&nbsp; <a href="https://github.com/TEARLESSVVOID/fivepd_v2"><img width="410" src="assets/cards/repo-06-f8a70729.svg" alt="fivepd_v2" /></a>
 </p>
 <!-- REPOS:END -->
 
@@ -44,14 +44,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/heydamir/unslop"><img width="100%" src="assets/cards/act-01-dc722d47.svg" alt="Dec 25 20:56 starred unslop" /></a><br>
-  <a href="https://github.com/TEARLESSVVOID/CodeWalker-CN"><img width="100%" src="assets/cards/act-02-17971362.svg" alt="Dec 25 20:50 published a release of CodeWalker-CN" /></a><br>
-  <a href="https://github.com/grzybeek/grzyClothTool"><img width="100%" src="assets/cards/act-03-7855283b.svg" alt="Dec 25 18:10 starred grzyClothTool" /></a><br>
-  <a href="https://github.com/TEARLESSVVOID/grzyClothTool"><img width="100%" src="assets/cards/act-04-ad85c6f9.svg" alt="Dec 25 15:06 pushed 1 commit to grzyClothTool" /></a><br>
-  <a href="https://github.com/grzybeek/grzyClothTool"><img width="100%" src="assets/cards/act-05-3aed1dc5.svg" alt="Dec 25 15:19 opened a pull request on grzyClothTool" /></a><br>
-  <a href="https://github.com/dexyfex/CodeWalker"><img width="100%" src="assets/cards/act-06-1ae59fc7.svg" alt="Dec 22 08:17 forked CodeWalker" /></a><br>
-  <a href="https://github.com/TomGrobbe/vMenu"><img width="100%" src="assets/cards/act-07-fbc1c5de.svg" alt="Dec 09 20:05 starred vMenu" /></a><br>
-  <a href="https://github.com/TEARLESSVVOID/txAdmin"><img width="100%" src="assets/cards/act-08-5627c203.svg" alt="Dec 07 17:06 published a release of txAdmin" /></a>
+  <a href="https://github.com/heydamir/unslop"><img width="100%" src="assets/cards/act-01-fb08e7ab.svg" alt="Dec 25 20:57 forked unslop" /></a><br>
+  <a href="https://github.com/heydamir/unslop"><img width="100%" src="assets/cards/act-02-dc722d47.svg" alt="Dec 25 20:56 starred unslop" /></a><br>
+  <a href="https://github.com/TEARLESSVVOID/CodeWalker-CN"><img width="100%" src="assets/cards/act-03-17971362.svg" alt="Dec 25 20:50 published a release of CodeWalker-CN" /></a><br>
+  <a href="https://github.com/grzybeek/grzyClothTool"><img width="100%" src="assets/cards/act-04-7855283b.svg" alt="Dec 25 18:10 starred grzyClothTool" /></a><br>
+  <a href="https://github.com/TEARLESSVVOID/grzyClothTool"><img width="100%" src="assets/cards/act-05-ad85c6f9.svg" alt="Dec 25 15:06 pushed 1 commit to grzyClothTool" /></a><br>
+  <a href="https://github.com/grzybeek/grzyClothTool"><img width="100%" src="assets/cards/act-06-3aed1dc5.svg" alt="Dec 25 15:19 opened a pull request on grzyClothTool" /></a><br>
+  <a href="https://github.com/dexyfex/CodeWalker"><img width="100%" src="assets/cards/act-07-1ae59fc7.svg" alt="Dec 22 08:17 forked CodeWalker" /></a><br>
+  <a href="https://github.com/TomGrobbe/vMenu"><img width="100%" src="assets/cards/act-08-fbc1c5de.svg" alt="Dec 09 20:05 starred vMenu" /></a>
 </p>
 <!-- ACTIVITY:END -->
 
