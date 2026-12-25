@@ -1,0 +1,40 @@
+name: Profile 自动更新
+
+on:
+  schedule:
+    - cron: '10 16 * * *' # 每天北京时间 00:10 执行
+  workflow_dispatch: # 支持手动触发
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+concurrency:
+  group: profile-update
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Install deps
+        run: pip install --quiet lunardate
+
+      - name: Update profile (festival / repos / activity)
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: python scripts/update_profile.py
+
+      - name: Commit changes
+        uses: stefanzweifel/git-auto-commit-action@v5
+        with:
+          commit_message: '🎉 自动更新：节日主题 / 最近仓库 / 最近动态'
