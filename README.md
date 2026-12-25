@@ -10,7 +10,7 @@
 </p>
 
 <p align="center">
-  <img width="560" src="assets/festival/snow-ee05e1cf.svg" alt="" />
+  <img width="560" src="assets/festival/snow-9257c8dd.svg" alt="" />
 </p>
 
 > **Christmas** — Merry Christmas · peace and joy. Jingle bells and surprises in stockings. May peace and joy be with you.
