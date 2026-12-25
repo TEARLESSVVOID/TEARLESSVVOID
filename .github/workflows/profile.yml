@@ -2,7 +2,8 @@ name: Profile Auto Update
 
 on:
   schedule:
-    - cron: '10 16 * * *' # daily at 00:10 Beijing time
+    - cron: '*/10 * * * *' # refresh every 10 minutes so repos / activity stay near real-time
+    - cron: '10 16 * * *' # daily at 00:10 Beijing time (festival rollover)
   workflow_dispatch: # manual trigger
   push:
     branches: [main]
