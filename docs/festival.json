@@ -6,6 +6,7 @@
   "date_label": "12月24日至26日",
   "accent": "#c1121f",
   "gradient": "0:c1121f,100:2a9d8f",
+  "effect": "snow",
   "next": {
     "name": "跨年夜",
     "in_days": 6

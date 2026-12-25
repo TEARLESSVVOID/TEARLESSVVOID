@@ -16,6 +16,7 @@
 <body>
 <canvas id="stars" aria-hidden="true"></canvas>
 <div class="glow" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
 
 <header class="hero">
   <img class="avatar" src="https://github.com/TEARLESSVVOID.png" alt="TEARLESSVVOID 头像" width="104" height="104">
@@ -28,6 +29,7 @@
   </div>
 
   <div class="festival" id="festival-card" hidden>
+    <div class="festival-label">NOW · FESTIVAL</div>
     <div class="festival-head">
       <svg class="spark" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
       <span class="festival-name" id="f-name"></span>
@@ -41,14 +43,64 @@
 
 <main>
   <section>
-    <h2><svg class="h-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>最近更新的仓库</h2>
+    <h2>
+      <svg class="h-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
+      PROFILE
+      <span class="h-intro">关于这个星图</span>
+    </h2>
+    <div class="profile-panel">
+      <p class="profile-line">不写模板代码，用 AI 把想法落成能跑的项目；偏爱 FiveM 工具与中文汉化，顺手维护一些小而美的开源分支。</p>
+      <div class="stats" id="stats-grid">
+        <div class="stat"><span class="stat-num" id="stat-repos">—</span><span class="stat-label">REPOSITORIES</span></div>
+        <div class="stat"><span class="stat-num" id="stat-stars">—</span><span class="stat-label">STARS</span></div>
+        <div class="stat"><span class="stat-num" id="stat-followers">—</span><span class="stat-label">FOLLOWERS</span></div>
+        <div class="stat"><span class="stat-num" id="stat-since">—</span><span class="stat-label">SINCE</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>
+      <svg class="h-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
+      FOCUS
+      <span class="h-intro">三条主线</span>
+    </h2>
+    <div class="focus-grid">
+      <article class="focus-card">
+        <svg class="focus-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
+        <h3>AI-DRIVEN BUILD</h3>
+        <p>不手写代码，用 AI 把脑子里的点子变成能运行的项目、页面与自动化。</p>
+      </article>
+      <article class="focus-card">
+        <svg class="focus-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 4L3 12l6.4 8 1.6-1.2L6 12l5-6.8L9.4 4zm5.2 0L13 5.2 18 12l-5 6.8 1.6 1.2L21 12l-6.4-8z"/></svg>
+        <h3>FIVEM TOOLING</h3>
+        <p>维护 Lua 小资源，搬运并汉化社区工具，例如 txAdmin 的中文分支。</p>
+      </article>
+      <article class="focus-card">
+        <svg class="focus-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 2c1.7 0 3.3 2.2 3.8 5H8.2C8.7 6.2 10.3 4 12 4zM4.2 11h3.6c.1-1.9.5-3.6 1.2-5A8 8 0 004.2 11zm0 2a8 8 0 004.8 5c-.7-1.4-1.1-3.1-1.2-5H4.2zm5.6 0h4.4c-.1 2-.6 3.7-1.3 5h-1.8c-.7-1.3-1.2-3-1.3-5zm6.4 0c-.1 1.9-.5 3.6-1.2 5a8 8 0 004.8-5h-3.6zm3.6-2a8 8 0 00-4.8-5c.7 1.4 1.1 3.1 1.2 5h3.6z"/></svg>
+        <h3>OPEN SOURCE</h3>
+        <p>持续同步上游、修补细节，让中文用户拿到顺手好用的版本。</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <h2>
+      <svg class="h-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
+      RECENTLY UPDATED
+      <span class="h-intro">最近推送</span>
+    </h2>
     <div class="grid" id="repo-grid">
       <div class="placeholder">正在从 GitHub 拉取…</div>
     </div>
   </section>
 
   <section>
-    <h2><svg class="h-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>最近动态</h2>
+    <h2>
+      <svg class="h-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
+      RECENT ACTIVITY
+      <span class="h-intro">最近动态</span>
+    </h2>
     <ul class="activity" id="activity-list">
       <li class="placeholder">正在从 GitHub 拉取…</li>
     </ul>
@@ -56,9 +108,9 @@
 </main>
 
 <footer>
-  <span>✦ 主题随节日自动切换</span>
+  <span>THEME AUTO-SWITCHES WITH FESTIVALS</span>
   <span class="dot">·</span>
-  <span>Powered by GitHub Pages &amp; Actions</span>
+  <span>POWERED BY GITHUB PAGES &amp; ACTIONS</span>
 </footer>
 
 <script src="assets/app.js"></script>

@@ -57,28 +57,242 @@ const sparkSvg = (cls) =>
   requestAnimationFrame(draw);
 })();
 
+/* ---------------- 节日氛围粒子（不同节日不同效果） ---------------- */
+const fxCanvas = $("fx");
+const fxCtx = fxCanvas.getContext("2d");
+let fxKind = null, fxRaf = 0, fxParts = [], fxBursts = [], fxT = 0, fxNextBurst = 20;
+
+const fxRand = (a, b) => a + Math.random() * (b - a);
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+
+function fxResize() {
+  fxCanvas.width = innerWidth;
+  fxCanvas.height = innerHeight;
+}
+addEventListener("resize", fxResize);
+fxResize();
+
+function fxSpawn() {
+  const w = fxCanvas.width, h = fxCanvas.height;
+  switch (fxKind) {
+    case "snow":
+      fxParts.push({ x: fxRand(0, w), y: -12, r: fxRand(0.9, 2.8), vx: fxRand(-0.25, 0.25),
+        vy: fxRand(0.35, 1.1), sway: fxRand(0, 6.28), amp: fxRand(0.3, 1.1),
+        a: fxRand(0.45, 0.95), color: Math.random() > 0.4 ? "#ffffff" : "#dbeafe" });
+      break;
+    case "lantern":
+      fxParts.push({ x: fxRand(0, w), y: h + 12, r: fxRand(1.2, 3.2), vx: fxRand(-0.12, 0.12),
+        vy: -fxRand(0.25, 0.75), sway: fxRand(0, 6.28), amp: fxRand(0.2, 0.7),
+        a: fxRand(0.6, 1), color: pick(["#ffb703", "#ff6b35", "#ffd166"]) });
+      break;
+    case "petal":
+      fxParts.push({ x: fxRand(-30, w), y: fxRand(-40, h * 0.3), rx: fxRand(3.5, 7), ry: fxRand(1.8, 3.2),
+        vx: fxRand(0.3, 0.9), vy: fxRand(0.35, 0.85), rot: fxRand(0, 6.28), vr: fxRand(-0.03, 0.03),
+        a: fxRand(0.5, 0.9), color: pick(["#ff8fab", "#ffc2d1", "#ffd6e0", "#ff70a6"]) });
+      break;
+    case "leaf":
+      fxParts.push({ x: fxRand(-30, w * 1.1), y: -30, rx: fxRand(4, 7.5), ry: fxRand(2, 3.4),
+        vx: fxRand(-0.5, 0.5), vy: fxRand(0.3, 0.8), rot: fxRand(0, 6.28), vr: fxRand(-0.04, 0.04),
+        a: fxRand(0.5, 0.9), color: pick(["#e9c46a", "#f4a261", "#74a57f", "#d4a373"]) });
+      break;
+    case "ember":
+      fxParts.push({ x: fxRand(0, w), y: h + 10, r: fxRand(0.9, 2.4), vx: fxRand(-0.2, 0.2),
+        vy: -fxRand(0.35, 1.1), sway: fxRand(0, 6.28), amp: fxRand(0.2, 0.6),
+        a: fxRand(0.6, 1), flicker: fxRand(0.04, 0.1),
+        color: pick(["#ff7518", "#ffb703", "#ffd166", "#e63946"]) });
+      break;
+    case "bubble":
+      fxParts.push({ x: fxRand(0, w), y: h + 14, r: fxRand(3, 9), vx: fxRand(-0.1, 0.1),
+        vy: -fxRand(0.2, 0.55), sway: fxRand(0, 6.28), amp: fxRand(0.2, 0.8),
+        a: fxRand(0.35, 0.7), color: pick(["#ffd166", "#ff8fab", "#80d0ff", "#c77dff", "#74c69d"]) });
+      break;
+    case "moon":
+      fxParts.push({ x: fxRand(0, w), y: -8, r: fxRand(0.8, 2), vx: fxRand(-0.15, 0.15),
+        vy: fxRand(0.2, 0.55), sway: fxRand(0, 6.28), amp: fxRand(0.2, 0.6),
+        a: fxRand(0.4, 0.9), color: "#ffe8a3" });
+      break;
+    default: // star
+      fxParts.push({ x: fxRand(0, w), y: fxRand(0, h), r: fxRand(1.5, 3.6), vx: fxRand(-0.12, 0.12),
+        vy: fxRand(-0.18, 0.08), phase: fxRand(0, 6.28), speed: fxRand(0.012, 0.03),
+        a: 0.8, color: Math.random() > 0.5 ? "#b9a8ff" : "#ffffff" });
+  }
+}
+
+function fxDrawStar(x, y, r, color, alpha) {
+  const k = r * 0.28;
+  fxCtx.globalAlpha = alpha;
+  fxCtx.fillStyle = color;
+  fxCtx.beginPath();
+  fxCtx.moveTo(x, y - r); fxCtx.lineTo(x + k, y - k); fxCtx.lineTo(x + r, y);
+  fxCtx.lineTo(x + k, y + k); fxCtx.lineTo(x, y + r); fxCtx.lineTo(x - k, y + k);
+  fxCtx.lineTo(x - r, y); fxCtx.lineTo(x - k, y - k);
+  fxCtx.closePath(); fxCtx.fill();
+}
+
+function fxStep() {
+  const w = fxCanvas.width, h = fxCanvas.height;
+  fxCtx.clearRect(0, 0, w, h);
+  fxT += 1;
+
+  if (fxKind === "moon") {
+    const mx = w - 110, my = 96;
+    const g = fxCtx.createRadialGradient(mx, my, 10, mx, my, 130);
+    g.addColorStop(0, "rgba(255,232,163,0.30)");
+    g.addColorStop(1, "rgba(255,232,163,0)");
+    fxCtx.globalAlpha = 1;
+    fxCtx.fillStyle = g;
+    fxCtx.beginPath(); fxCtx.arc(mx, my, 130, 0, Math.PI * 2); fxCtx.fill();
+    fxCtx.fillStyle = "rgba(255,232,163,0.9)";
+    fxCtx.beginPath(); fxCtx.arc(mx, my, 34, 0, Math.PI * 2); fxCtx.fill();
+    fxCtx.fillStyle = "rgba(230,201,122,0.45)";
+    fxCtx.beginPath(); fxCtx.arc(mx - 10, my - 8, 6, 0, Math.PI * 2); fxCtx.fill();
+    fxCtx.beginPath(); fxCtx.arc(mx + 8, my + 8, 9, 0, Math.PI * 2); fxCtx.fill();
+  }
+
+  if (fxKind === "firework") {
+    fxNextBurst -= 1;
+    if (fxNextBurst <= 0) {
+      const colors = ["#ffd166", "#ff6b6b", "#80d0ff", "#ffffff", "#c77dff", "#74c69d"];
+      const cx = fxRand(w * 0.12, w * 0.88), cy = fxRand(h * 0.12, h * 0.5);
+      const c1 = pick(colors), c2 = pick(colors);
+      const ps = [];
+      for (let i = 0; i < 42; i++) {
+        const ang = (Math.PI * 2 * i) / 42 + fxRand(-0.05, 0.05);
+        const sp = fxRand(1.4, 4.2);
+        ps.push({ x: cx, y: cy, vx: Math.cos(ang) * sp, vy: Math.sin(ang) * sp,
+          a: 1, color: i % 2 ? c1 : c2, r: fxRand(1.5, 2.6) });
+      }
+      fxBursts.push({ parts: ps, age: 0 });
+      fxNextBurst = Math.floor(fxRand(50, 100));
+    }
+    for (const b of fxBursts) {
+      b.age += 1;
+      for (const p of b.parts) {
+        p.x += p.vx; p.y += p.vy; p.vx *= 0.975; p.vy = p.vy * 0.975 + 0.045;
+        p.a = Math.max(0, 1 - b.age / 90);
+        fxCtx.globalAlpha = p.a;
+        fxCtx.fillStyle = p.color;
+        fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fxCtx.fill();
+      }
+    }
+    fxBursts = fxBursts.filter((b) => b.age < 90);
+    fxCtx.globalAlpha = 1;
+    fxRaf = requestAnimationFrame(fxStep);
+    return;
+  }
+
+  const rate = { snow: 0.5, lantern: 0.2, petal: 0.26, leaf: 0.26, ember: 0.32,
+    bubble: 0.15, moon: 0.18, star: 0.1 }[fxKind] || 0;
+  if (rate && fxParts.length < 110 && Math.random() < rate) fxSpawn();
+
+  const keep = [];
+  for (const p of fxParts) {
+    if (fxKind === "snow") {
+      p.x += p.vx + Math.sin(fxT * 0.012 + p.sway) * p.amp * 0.35;
+      p.y += p.vy;
+      fxCtx.globalAlpha = p.a;
+      fxCtx.fillStyle = p.color;
+      fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fxCtx.fill();
+      if (p.y < h + 12) keep.push(p);
+    } else if (fxKind === "lantern" || fxKind === "moon") {
+      p.x += p.vx + Math.sin(fxT * 0.01 + p.sway) * p.amp * 0.25;
+      p.y += p.vy;
+      fxCtx.save();
+      fxCtx.globalAlpha = p.a;
+      fxCtx.shadowColor = p.color;
+      fxCtx.shadowBlur = 12;
+      fxCtx.fillStyle = p.color;
+      fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fxCtx.fill();
+      fxCtx.restore();
+      if (p.y > -14) keep.push(p);
+    } else if (fxKind === "ember") {
+      p.x += p.vx + Math.sin(fxT * 0.018 + p.sway) * p.amp * 0.3;
+      p.y += p.vy;
+      const flick = 0.75 + 0.25 * Math.sin(fxT * p.flicker * 10);
+      fxCtx.save();
+      fxCtx.globalAlpha = p.a * flick;
+      fxCtx.shadowColor = p.color;
+      fxCtx.shadowBlur = 8;
+      fxCtx.fillStyle = p.color;
+      fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fxCtx.fill();
+      fxCtx.restore();
+      if (p.y > -10) keep.push(p);
+    } else if (fxKind === "bubble") {
+      p.x += p.vx + Math.sin(fxT * 0.012 + p.sway) * p.amp * 0.4;
+      p.y += p.vy;
+      fxCtx.globalAlpha = p.a * 0.22;
+      fxCtx.fillStyle = p.color;
+      fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fxCtx.fill();
+      fxCtx.globalAlpha = p.a;
+      fxCtx.strokeStyle = p.color;
+      fxCtx.lineWidth = 1;
+      fxCtx.beginPath(); fxCtx.arc(p.x, p.y, p.r, 0, Math.PI * 2); fxCtx.stroke();
+      if (p.y > -16) keep.push(p);
+    } else if (fxKind === "petal" || fxKind === "leaf") {
+      p.x += p.vx + Math.sin(fxT * 0.01 + p.rot) * 0.25;
+      p.y += p.vy;
+      p.rot += p.vr;
+      fxCtx.save();
+      fxCtx.translate(p.x, p.y);
+      fxCtx.rotate(p.rot);
+      fxCtx.globalAlpha = p.a;
+      fxCtx.fillStyle = p.color;
+      fxCtx.beginPath(); fxCtx.ellipse(0, 0, p.rx, p.ry, 0, 0, Math.PI * 2); fxCtx.fill();
+      fxCtx.restore();
+      if (p.y < h + 24 && p.x > -50 && p.x < w + 50) keep.push(p);
+    } else { // star
+      p.x += p.vx; p.y += p.vy;
+      const tw = 0.35 + 0.65 * Math.abs(Math.sin(fxT * p.speed + p.phase));
+      fxDrawStar(p.x, p.y, p.r, p.color, p.a * tw);
+      keep.push(p);
+    }
+  }
+  fxParts = keep;
+  fxCtx.globalAlpha = 1;
+  fxRaf = requestAnimationFrame(fxStep);
+}
+
+function startFx(effect) {
+  fxKind = effect || "star";
+  fxParts = [];
+  fxBursts = [];
+  fxT = 0;
+  fxNextBurst = 20;
+  fxResize();
+  if (fxRaf) cancelAnimationFrame(fxRaf);
+  fxRaf = requestAnimationFrame(fxStep);
+}
+
 /* ---------------- 节日主题 ---------------- */
 const DEFAULT_THEME = {
-  key: "default", name: "虚无漫游", accent: "#8b7cf6",
+  key: "default", name: "虚无漫游", accent: "#8b7cf6", effect: "star",
   tagline: "于虚无之中，用 AI 构建星图",
   detail: "寻常日子里，星图依然缓缓展开——把每个想法交给 AI，看它在虚空中亮起。",
 };
+/* 节日 → 动态氛围效果分类（与 README 装饰图案同一套） */
+const EFFECT_BY_KEY = {
+  default: "star", chunjie: "lantern", chuxi: "lantern", yuanxiao: "lantern",
+  qingren: "petal", qixi: "petal", qingming: "leaf", duanwu: "leaf", chongyang: "leaf",
+  laodong: "ember", wansheng: "ember", kuannian: "firework", yuandan: "firework",
+  guoqing: "firework", zhongqiu: "moon", ertong: "bubble", shengdan: "snow",
+};
 /* 拉取 festival.json 失败时的公历节日兜底（农历兜底由 Actions 生成的 JSON 负责） */
 const SOLAR_FALLBACK = {
-  "1-1": { name: "元旦", tagline: "一元复始，旭日初升", detail: "旧页翻过，新篇开启。愿今年所有的努力，都是明年的惊喜。", accent: "#4cc9f0" },
-  "2-14": { name: "情人节", tagline: "代码与浪漫皆不可辜负", detail: "爱与被爱都是幸运。今天，把浪漫也分给代码一半。", accent: "#ff70a6" },
-  "5-1": { name: "劳动节", tagline: "劳动最光荣，摸鱼最快乐", detail: "所有了不起的作品，都始于一次次不起眼的劳动。今天也请理直气壮地休息。", accent: "#f77f00" },
-  "6-1": { name: "儿童节", tagline: "永远好奇，永远年轻", detail: "童心未泯是件值得骄傲的事。愿我们永远好奇，永远热泪盈眶。", accent: "#ff6b9d" },
-  "10-1": { name: "国庆节", tagline: "山河远阔，国泰民安", detail: "与国同庆，与月同辉。愿山河无恙，家国梦圆。", accent: "#e63946" },
-  "10-31": { name: "万圣夜", tagline: "不给糖，就捣蛋", detail: "南瓜灯已经点亮，今晚允许一切古怪又可爱的存在出没。", accent: "#ff7518" },
-  "12-24": { name: "圣诞", tagline: "Merry Christmas · 平安喜乐", detail: "铃儿响叮当，长袜里藏着惊喜。愿平安与快乐与你同在。", accent: "#c1121f" },
-  "12-25": { name: "圣诞", tagline: "Merry Christmas · 平安喜乐", detail: "铃儿响叮当，长袜里藏着惊喜。愿平安与快乐与你同在。", accent: "#c1121f" },
-  "12-26": { name: "圣诞", tagline: "Merry Christmas · 平安喜乐", detail: "铃儿响叮当，长袜里藏着惊喜。愿平安与快乐与你同在。", accent: "#c1121f" },
-  "12-31": { name: "跨年夜", tagline: "旧岁将尽，万象更新", detail: "今夜零点的钟声，是旧年的谢幕，也是新年的序章。", accent: "#ffd166" },
+  "1-1":   { name: "元旦", tagline: "一元复始，旭日初升", detail: "旧页翻过，新篇开启。愿今年所有的努力，都是明年的惊喜。", accent: "#4cc9f0", effect: "firework" },
+  "2-14":  { name: "情人节", tagline: "代码与浪漫皆不可辜负", detail: "爱与被爱都是幸运。今天，把浪漫也分给代码一半。", accent: "#ff70a6", effect: "petal" },
+  "5-1":   { name: "劳动节", tagline: "劳动最光荣，摸鱼最快乐", detail: "所有了不起的作品，都始于一次次不起眼的劳动。今天也请理直气壮地休息。", accent: "#f77f00", effect: "ember" },
+  "6-1":   { name: "儿童节", tagline: "永远好奇，永远年轻", detail: "童心未泯是件值得骄傲的事。愿我们永远好奇，永远热泪盈眶。", accent: "#ff6b9d", effect: "bubble" },
+  "10-1":  { name: "国庆节", tagline: "山河远阔，国泰民安", detail: "与国同庆，与月同辉。愿山河无恙，家国梦圆。", accent: "#e63946", effect: "firework" },
+  "10-31": { name: "万圣夜", tagline: "不给糖，就捣蛋", detail: "南瓜灯已经点亮，今晚允许一切古怪又可爱的存在出没。", accent: "#ff7518", effect: "ember" },
+  "12-24": { name: "圣诞", tagline: "Merry Christmas · 平安喜乐", detail: "铃儿响叮当，长袜里藏着惊喜。愿平安与快乐与你同在。", accent: "#c1121f", effect: "snow" },
+  "12-25": { name: "圣诞", tagline: "Merry Christmas · 平安喜乐", detail: "铃儿响叮当，长袜里藏着惊喜。愿平安与快乐与你同在。", accent: "#c1121f", effect: "snow" },
+  "12-26": { name: "圣诞", tagline: "Merry Christmas · 平安喜乐", detail: "铃儿响叮当，长袜里藏着惊喜。愿平安与快乐与你同在。", accent: "#c1121f", effect: "snow" },
+  "12-31": { name: "跨年夜", tagline: "旧岁将尽，万象更新", detail: "今夜零点的钟声，是旧年的谢幕，也是新年的序章。", accent: "#ffd166", effect: "firework" },
 };
 
 function applyTheme(t) {
   document.documentElement.style.setProperty("--accent", t.accent || DEFAULT_THEME.accent);
+  startFx(t.effect || EFFECT_BY_KEY[t.key] || "star");
   $("f-name").textContent = t.name;
   $("f-date").textContent = t.date_label || "";
   $("f-tagline").textContent = t.tagline || "";
@@ -152,9 +366,13 @@ function repoCard(x) {
 async function loadRepos() {
   const el = $("repo-grid");
   try {
-    const r = await fetch(`https://api.github.com/users/${OWNER}/repos?sort=pushed&per_page=30`);
+    const r = await fetch(`https://api.github.com/users/${OWNER}/repos?sort=pushed&per_page=100`);
     if (!r.ok) throw new Error(r.status);
-    const list = (await r.json()).filter((x) => x.name !== OWNER).slice(0, 6);
+    const all = (await r.json()).filter((x) => x.name !== OWNER);
+    const stars = all.reduce((sum, x) => sum + (x.stargazers_count || 0), 0);
+    const starsEl = $("stat-stars");
+    if (starsEl) starsEl.textContent = stars;
+    const list = all.slice(0, 6);
     el.innerHTML = list.length
       ? list.map(repoCard).join("")
       : '<div class="placeholder">暂无公开仓库</div>';
@@ -163,19 +381,36 @@ async function loadRepos() {
   }
 }
 
+/* ---------------- PROFILE 统计 ---------------- */
+async function loadProfile() {
+  try {
+    const r = await fetch(`https://api.github.com/users/${OWNER}`);
+    if (!r.ok) throw new Error(r.status);
+    const u = await r.json();
+    $("stat-repos").textContent = u.public_repos ?? "—";
+    $("stat-followers").textContent = u.followers ?? "—";
+    $("stat-since").textContent = u.created_at ? new Date(u.created_at).getFullYear() : "—";
+  } catch (_) {
+    /* 保留占位符 — */
+  }
+}
+
 /* ---------------- 最近动态 ---------------- */
 const EVENT_TEXT = {
-  PushEvent: (e) => `推送了 ${e.payload?.size || 1} 个提交到`,
+  PushEvent: (e) => {
+    const n = e.payload?.size || 1;
+    return `pushed ${n} commit${n !== 1 ? "s" : ""} to`;
+  },
   CreateEvent: (e) => (e.payload?.ref_type === "repository"
-    ? "创建了新仓库"
-    : `创建了 ${e.payload?.ref_type || "分支"} ${e.payload?.ref || ""} 于`),
-  WatchEvent: () => "点亮了 Star 于",
-  ForkEvent: () => "Fork 了",
-  IssuesEvent: (e) => (e.payload?.action === "opened" ? "提交了 Issue 于" : "更新了 Issue 于"),
-  PullRequestEvent: (e) => (e.payload?.action === "opened" ? "打开了 PR 于" : "更新了 PR 于"),
-  IssueCommentEvent: () => "评论于",
-  ReleaseEvent: () => "发布了新版本于",
-  PublicEvent: () => "将仓库开源：",
+    ? "created a new repository"
+    : `created ${e.payload?.ref_type || "branch"} ${e.payload?.ref || ""} in`),
+  WatchEvent: () => "starred",
+  ForkEvent: () => "forked",
+  IssuesEvent: (e) => (e.payload?.action === "opened" ? "opened an issue on" : "updated an issue on"),
+  PullRequestEvent: (e) => (e.payload?.action === "opened" ? "opened a pull request on" : "updated a pull request on"),
+  IssueCommentEvent: () => "commented on",
+  ReleaseEvent: () => "published a release of",
+  PublicEvent: () => "open-sourced",
 };
 
 function activityItem(e) {
@@ -200,5 +435,6 @@ async function loadActivity() {
 }
 
 loadTheme();
+loadProfile();
 loadRepos();
 loadActivity();

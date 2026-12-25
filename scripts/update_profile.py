@@ -23,6 +23,7 @@ README_PATH = os.path.join(ROOT, "README.md")
 FESTIVAL_JSON_PATH = os.path.join(ROOT, "docs", "festival.json")
 THEME_CSS_PATH = os.path.join(ROOT, "docs", "theme.css")
 HEADERS_DIR = os.path.join(ROOT, "assets", "headers")
+MOTIF_DIR = os.path.join(ROOT, "assets", "festival")
 
 TZ_BJ = dt.timezone(dt.timedelta(hours=8))
 TODAY = dt.datetime.now(TZ_BJ).date()
@@ -83,6 +84,24 @@ THEMES = {
                   "detail": "旧页翻过，新篇开启。愿今年所有的努力，都是明年的惊喜。",
                   "accent": "#4cc9f0", "gradient": "0:0093e9,100:80d0c7"},
 }
+
+# 每个节日对应的动态氛围效果（README 装饰图案 + 网站粒子动画共用同一套分类）
+EFFECT_BY_KEY = {
+    "default": "star",
+    "chunjie": "lantern", "chuxi": "lantern", "yuanxiao": "lantern",
+    "qingren": "petal", "qixi": "petal",
+    "qingming": "leaf", "duanwu": "leaf", "chongyang": "leaf",
+    "laodong": "ember", "wansheng": "ember",
+    "kuannian": "firework", "yuandan": "firework", "guoqing": "firework",
+    "zhongqiu": "moon",
+    "ertong": "bubble",
+    "shengdan": "snow",
+}
+MOTIF_EFFECTS = ("star", "snow", "lantern", "petal", "leaf", "firework", "moon", "ember", "bubble")
+
+
+def effect_of(key: str) -> str:
+    return EFFECT_BY_KEY.get(key, "star")
 
 # --------------------------------------------------------------- 节日判定
 
@@ -168,16 +187,17 @@ def api(url: str):
 # --------------------------------------------------------------- SVG 工具
 
 
-def _badge(label: str, value: str, color: str) -> str:
+def _badge(label: str, value: str, color: str, logo: str = "") -> str:
     """shields.io 徽章（SVG）URL，color 为不带 # 的十六进制色值。"""
+    extra = f"&logo={logo}&logoColor=white" if logo else ""
     return (f"https://img.shields.io/badge/{quote(label, safe='')}-"
             f"{quote(value, safe='')}-{color}"
-            f"?style=for-the-badge&labelColor=0d1117")
+            f"?style=for-the-badge&labelColor=0d1117{extra}")
 
 
 def _header_svg(text: str, accent: str) -> str:
-    """生成区块标题 SVG（中文文字 + 主题色渐变）。"""
-    underline = min(len(text) * 27, 404)
+    """生成区块标题 SVG（英文大写字母 + 主题色渐变）。"""
+    underline = min(int(len(text) * 16.5) + 8, 404)
     return f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="420" height="62" viewBox="0 0 420 62" role="img" aria-label="{text}">
   <defs>
@@ -186,7 +206,7 @@ def _header_svg(text: str, accent: str) -> str:
       <stop offset="1" stop-color="{accent}" stop-opacity="0.25"/>
     </linearGradient>
   </defs>
-  <text x="6" y="38" font-family="PingFang SC,Microsoft YaHei,Segoe UI,sans-serif" font-size="27" font-weight="700" fill="url(#g)">{text}</text>
+  <text x="6" y="38" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="27" font-weight="800" letter-spacing="1.5" fill="url(#g)">{text}</text>
   <rect x="7" y="50" width="{underline}" height="2.5" rx="1.25" fill="{accent}" opacity="0.55"/>
 </svg>
 '''
@@ -197,10 +217,125 @@ def write_headers(key: str) -> bool:
     t = THEMES[key]
     os.makedirs(HEADERS_DIR, exist_ok=True)
     changed = False
-    for slug, text in (("website", "我的网站"), ("repos", "最近更新的仓库"),
-                       ("activity", "最近动态")):
+    for slug, text in (("portal", "STELLAR PORTAL"), ("repos", "RECENTLY UPDATED"),
+                       ("activity", "RECENT ACTIVITY")):
         svg = _header_svg(text, t["accent"])
         path = os.path.join(HEADERS_DIR, f"{slug}.svg")
+        old = None
+        if os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                old = f.read()
+        if svg != old:
+            with open(path, "w", encoding="utf-8", newline="\n") as f:
+                f.write(svg)
+            changed = True
+    return changed
+
+
+def _star_path(x: float, y: float, r: float) -> str:
+    k = r * 0.28
+    return (f"M{x} {y-r}L{x+k} {y-k}L{x+r} {y}L{x+k} {y+k}"
+            f"L{x} {y+r}L{x-k} {y+k}L{x-r} {y}L{x-k} {y-k}Z")
+
+
+def _motif_svg(effect: str) -> str:
+    """节日专属氛围装饰条（640x84），不同节日不同图案，带轻微闪烁动画。"""
+    W, H = 640, 84
+    parts = []
+    if effect == "snow":
+        for x, y, r in ((58, 26, 8), (150, 58, 5), (252, 22, 9), (352, 62, 6),
+                        (462, 26, 10), (556, 56, 6), (612, 20, 5), (104, 72, 4), (410, 74, 5)):
+            lines = "".join(
+                f'<line x1="{-r}" y1="0" x2="{r}" y2="0" transform="translate({x} {y}) rotate({a})"/>'
+                for a in (0, 60, 120))
+            parts.append(f'<g class="f" stroke="#e8f4ff" stroke-width="1.5" stroke-linecap="round" opacity="0.8">{lines}</g>')
+        for x, y, r in ((200, 40, 2), (300, 34, 1.6), (500, 44, 2.2), (70, 54, 1.5)):
+            parts.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#dbeafe" opacity="0.7"/>')
+    elif effect == "lantern":
+        for x, y, s, c in ((90, 30, 1.15, "#e63946"), (260, 22, 0.9, "#f4a261"),
+                           (430, 32, 1.25, "#e63946"), (585, 24, 0.95, "#f4a261")):
+            parts.append(
+                f'<g class="f" transform="translate({x} {y}) scale({s})">'
+                f'<line x1="0" y1="-26" x2="0" y2="-10" stroke="#f7c548" stroke-width="1.5"/>'
+                f'<rect x="-12" y="-10" width="24" height="28" rx="12" fill="{c}" opacity="0.92"/>'
+                f'<rect x="-7" y="-13" width="14" height="4" rx="2" fill="#f7c548"/>'
+                f'<rect x="-7" y="18" width="14" height="4" rx="2" fill="#f7c548"/>'
+                f'<line x1="0" y1="22" x2="0" y2="34" stroke="#f7c548" stroke-width="1.5"/>'
+                f'<ellipse cx="0" cy="4" rx="5" ry="8" fill="#ffd166" opacity="0.35"/></g>')
+        for x, y, r in ((175, 48, 2), (345, 56, 2.4), (510, 50, 1.8)):
+            parts.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#f7c548" opacity="0.75"/>')
+    elif effect == "petal":
+        for x, y, r, c in ((80, 34, 20, "#ff8fab"), (190, 58, -25, "#ffc2d1"),
+                           (300, 26, 35, "#ff8fab"), (420, 56, -15, "#ffd6e0"),
+                           (530, 30, 28, "#ff8fab"), (600, 62, -30, "#ffc2d1")):
+            parts.append(f'<g class="f" transform="translate({x} {y}) rotate({r})">'
+                         f'<ellipse cx="0" cy="0" rx="7" ry="3.2" fill="{c}" opacity="0.9"/>'
+                         f'<path d="M-7 0 Q0 4 7 0" stroke="#ffffff" stroke-opacity="0.35" fill="none"/></g>')
+        for x, y, r in ((140, 22, 1.6), (360, 44, 1.4), (480, 66, 1.6)):
+            parts.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ffd6e0" opacity="0.8"/>')
+    elif effect == "leaf":
+        for x, y, r, c in ((80, 36, 18, "#e9c46a"), (200, 56, -24, "#f4a261"),
+                           (320, 28, 30, "#74a57f"), (440, 58, -18, "#e9c46a"),
+                           (550, 32, 24, "#74a57f"), (612, 62, -28, "#f4a261")):
+            parts.append(f'<g class="f" transform="translate({x} {y}) rotate({r})">'
+                         f'<path d="M0 -6 C 8 -2 8 2 0 6 C -8 2 -8 -2 0 -6 Z" fill="{c}" opacity="0.88"/></g>')
+        for x, y, r in ((150, 20, 1.8), (380, 48, 1.6), (500, 66, 1.8)):
+            parts.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#f7d08a" opacity="0.75"/>')
+    elif effect == "firework":
+        for cx, cy, rad, c in ((120, 44, 28, "#ffd166"), (320, 34, 34, "#ff6b6b"),
+                               (500, 48, 26, "#80d0ff")):
+            rays = "".join(
+                f'<line x1="0" y1="0" x2="{rad}" y2="0" transform="rotate({a})"/>'
+                for a in range(0, 360, 30))
+            dots = "".join(
+                f'<circle cx="{rad}" cy="0" r="2" transform="rotate({a})"/>'
+                for a in range(15, 360, 60))
+            parts.append(f'<g class="f" transform="translate({cx} {cy})" stroke="{c}" '
+                         f'stroke-width="1.8" stroke-linecap="round" opacity="0.88">{rays}</g>')
+            parts.append(f'<g transform="translate({cx} {cy})" fill="#ffffff" opacity="0.7">{dots}</g>')
+    elif effect == "moon":
+        parts.append('<circle cx="554" cy="42" r="46" fill="#ffe8a3" opacity="0.12"/>')
+        parts.append('<g class="f"><circle cx="554" cy="42" r="26" fill="#ffe8a3" opacity="0.92"/>'
+                     '<circle cx="545" cy="36" r="5" fill="#e6c97a" opacity="0.5"/>'
+                     '<circle cx="562" cy="48" r="7" fill="#e6c97a" opacity="0.4"/></g>')
+        for x, y in ((120, 40), (240, 24), (350, 54), (450, 28), (70, 62)):
+            parts.append(f'<path class="f" d="{_star_path(x, y, 4 if x % 100 < 50 else 3)}" fill="#ffd166" opacity="0.85"/>')
+        parts.append('<ellipse cx="180" cy="66" rx="60" ry="8" fill="#ffffff" opacity="0.06"/>')
+        parts.append('<ellipse cx="420" cy="70" rx="80" ry="9" fill="#ffffff" opacity="0.05"/>')
+    elif effect == "ember":
+        for x, y, r, c in ((70, 48, 5, "#ffb703"), (160, 28, 3.5, "#ff7518"),
+                           (260, 58, 4.5, "#ffd166"), (350, 36, 3, "#ff7518"),
+                           (460, 54, 5, "#ffb703"), (550, 30, 4, "#ffd166"), (612, 58, 3, "#ff7518")):
+            parts.append(f'<path class="f" d="{_star_path(x, y, r)}" fill="{c}" opacity="0.9"/>')
+        for x, y, r in ((115, 66, 2), (210, 44, 1.6), (305, 22, 1.8), (410, 70, 2), (505, 46, 1.6)):
+            parts.append(f'<circle cx="{x}" cy="{y}" r="{r}" fill="#ff7518" opacity="0.7"/>')
+    elif effect == "bubble":
+        for x, y, r, c in ((90, 44, 14, "#ffd166"), (200, 30, 9, "#ff8fab"),
+                           (310, 52, 17, "#80d0ff"), (430, 32, 11, "#c77dff"),
+                           (545, 50, 15, "#74c69d")):
+            parts.append(f'<g class="f"><circle cx="{x}" cy="{y}" r="{r}" fill="{c}" fill-opacity="0.18" '
+                         f'stroke="{c}" stroke-opacity="0.65"/>'
+                         f'<circle cx="{x-r*0.35}" cy="{y-r*0.35}" r="{r*0.22}" fill="#ffffff" opacity="0.55"/></g>')
+    else:  # star
+        pts = [(70, 40), (180, 26), (300, 52), (420, 28), (540, 46), (610, 60)]
+        poly = " ".join(f"{x},{y}" for x, y in pts)
+        parts.append(f'<polyline points="{poly}" fill="none" stroke="#8b7cf6" stroke-opacity="0.55" stroke-width="1.2"/>')
+        for i, (x, y) in enumerate(pts):
+            parts.append(f'<path class="f" d="{_star_path(x, y, 5 if i % 2 == 0 else 3.5)}" fill="#b9a8ff" opacity="0.9"/>')
+            parts.append(f'<circle cx="{x}" cy="{y}" r="1.6" fill="#ffffff" opacity="0.8"/>')
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" viewBox="0 0 {W} {H}">'
+            '<style>.f{animation:tw 2.8s ease-in-out infinite alternate}'
+            '@keyframes tw{from{opacity:.55}to{opacity:1}}</style>'
+            + "".join(parts) + '</svg>\n')
+
+
+def write_motifs() -> bool:
+    """生成全部节日氛围装饰 SVG（内容稳定，仅缺失或变化时写入）。"""
+    os.makedirs(MOTIF_DIR, exist_ok=True)
+    changed = False
+    for effect in MOTIF_EFFECTS:
+        svg = _motif_svg(effect)
+        path = os.path.join(MOTIF_DIR, f"{effect}.svg")
         old = None
         if os.path.exists(path):
             with open(path, encoding="utf-8") as f:
@@ -222,6 +357,7 @@ def _header_img(slug: str, alt: str) -> str:
 
 def build_festival_section(key: str, today: dt.date) -> str:
     t = THEMES[key]
+    effect = effect_of(key)
     banner = (f"https://capsule-render.vercel.app/api?type=waving&height=190"
               f"&color={t['gradient']}&section=header&text=TEARLESSVVOID"
               f"&fontSize=52&fontColor=e8e8f0&fontAlignY=36&animation=fadeIn")
@@ -230,45 +366,71 @@ def build_festival_section(key: str, today: dt.date) -> str:
     next_name, next_days = next_festival(today, key)
 
     badges = [
-        f'<a href="{SITE_URL}"><img src="{_badge("节日", t["name"], accent)}" alt="节日" /></a>',
-        f'<img src="{_badge("日期", date_label, "30363d")}" alt="日期" />',
+        f'<a href="{SITE_URL}"><img src="{_badge("FESTIVAL", t["name"], accent)}" alt="FESTIVAL" /></a>',
+        f'<img src="{_badge("DATE", date_label, "30363d")}" alt="DATE" />',
     ]
     if next_name and next_days is not None:
-        badges.append(f'<img src="{_badge("倒计时", f"距离{next_name}还有{next_days}天", "30363d")}" alt="倒计时" />')
+        badges.append(f'<img src="{_badge("NEXT", f"{next_name} · {next_days}d", "30363d")}" alt="NEXT" />')
     badge_row = "<p align=\"center\">\n  " + "\n  ".join(badges) + "\n</p>"
+    motif = (f'<p align="center">\n'
+             f'  <img width="560" src="assets/festival/{effect}.svg" alt="" />\n'
+             f'</p>')
 
     return (f'<p align="center">\n'
             f'  <img width="100%" src="{banner}" alt="TEARLESSVVOID" />\n'
             f'</p>\n\n'
             f'{badge_row}\n\n'
-            f'> {t["tagline"]}。{t["detail"]}')
+            f'{motif}\n\n'
+            f'> **{t["name"]}** — {t["tagline"]}。{t["detail"]}')
+
+
+def build_portal_section(key: str) -> str:
+    accent = THEMES[key]["accent"].lstrip("#")
+    return (f'<p align="center">\n'
+            f'  <img width="420" src="assets/headers/portal.svg" alt="STELLAR PORTAL" />\n'
+            f'</p>\n\n'
+            f'<p align="center">\n'
+            f'  <a href="{SITE_URL}"><img src="{_badge("STELLAR PORTAL", "tearlessvvoid.github.io/TEARLESSVVOID", accent, logo="githubpages")}" alt="STELLAR PORTAL" /></a>\n'
+            f'  <img src="https://komarev.com/ghpvc/?username={OWNER}&color={accent}&style=for-the-badge&label=VISITORS" alt="VISITORS" />\n'
+            f'</p>')
+
+
+def _pushed_label(value: str) -> str:
+    try:
+        when = (dt.datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
+                .replace(tzinfo=dt.timezone.utc).astimezone(TZ_BJ))
+        return f"{when:%m-%d}"
+    except Exception:
+        return "—"
 
 
 def build_repos_section() -> str:
-    header = _header_img("repos", "最近更新的仓库") + "\n\n"
+    header = _header_img("repos", "RECENTLY UPDATED") + "\n\n"
     try:
         repos = api(f"https://api.github.com/users/{OWNER}/repos?sort=pushed&per_page=50")
     except Exception:
-        return header + "_暂时无法获取仓库列表，稍后自动重试。_"
+        return header + "_Repository list is temporarily unavailable — retrying automatically._"
     repos = [r for r in repos if r["name"] != OWNER][:6]
     if not repos:
-        return header + "_暂无公开仓库。_"
+        return header + "_No public repositories yet._"
 
-    def cell(r):
+    rows = ["| REPOSITORY | ABOUT | UPDATED |", "| :-- | :-- | :--: |"]
+    for r in repos:
         name = r["name"]
         desc = (r.get("description") or "—").replace("|", "／").replace("\n", " ").strip()
-        if len(desc) > 60:
-            desc = desc[:57] + "…"
-        return f"[**{name}**](https://github.com/{OWNER}/{name})<br>{desc}"
-
-    cells = [cell(r) for r in repos]
-    rows = []
-    for i in range(0, len(cells), 2):
-        pair = cells[i:i + 2]
-        while len(pair) < 2:
-            pair.append("")
-        rows.append("| " + " | ".join(pair) + " |")
-    return header + "| | |\n|---|---|\n" + "\n".join(rows)
+        if len(desc) > 56:
+            desc = desc[:53] + "…"
+        meta = []
+        if r.get("language"):
+            meta.append(f"`{r['language']}`")
+        if r.get("stargazers_count"):
+            meta.append(f"★ {r['stargazers_count']}")
+        if meta:
+            about = f"{desc} · " + " · ".join(meta) if desc != "—" else " · ".join(meta)
+        else:
+            about = desc
+        rows.append(f"| [**{name}**](https://github.com/{OWNER}/{name}) | {about} | `{_pushed_label(r.get('pushed_at', ''))}` |")
+    return header + "\n".join(rows)
 
 
 def _event_text(e) -> str | None:
@@ -276,36 +438,37 @@ def _event_text(e) -> str | None:
     action = payload.get("action")
     kind = e.get("type")
     if kind == "PushEvent":
-        return f"推送了 {payload.get('size', 1)} 个提交到"
+        n = payload.get("size", 1)
+        return f"pushed {n} commit{'s' if n != 1 else ''} to"
     if kind == "CreateEvent":
         ref_type = payload.get("ref_type")
         if ref_type == "repository":
-            return "创建了新仓库"
-        return f"创建了 {ref_type or '分支'} `{payload.get('ref') or ''}` 于"
+            return "created a new repository"
+        return f"created {ref_type or 'branch'} `{payload.get('ref') or ''}` in"
     if kind == "WatchEvent":
-        return "点亮了 Star 于"
+        return "starred"
     if kind == "ForkEvent":
-        return "Fork 了"
+        return "forked"
     if kind == "IssuesEvent":
-        return "提交了 Issue 于" if action == "opened" else "更新了 Issue 于"
+        return "opened an issue on" if action == "opened" else "updated an issue on"
     if kind == "PullRequestEvent":
-        return "打开了 PR 于" if action == "opened" else "更新了 PR 于"
+        return "opened a pull request on" if action == "opened" else "updated a pull request on"
     if kind == "IssueCommentEvent":
-        return "评论于"
+        return "commented on"
     if kind == "ReleaseEvent":
-        return "发布了新版本于"
+        return "published a release of"
     if kind == "PublicEvent":
-        return "将仓库开源："
+        return "open-sourced"
     return None
 
 
 def build_activity_section() -> str:
-    header = _header_img("activity", "最近动态") + "\n\n"
+    header = _header_img("activity", "RECENT ACTIVITY") + "\n\n"
     try:
         events = api(f"https://api.github.com/users/{OWNER}/events/public?per_page=40")
     except Exception:
-        return header + "_暂时无法获取动态，稍后自动重试。_"
-    lines = []
+        return header + "_Activity feed is temporarily unavailable — retrying automatically._"
+    rows = ["| WHEN | ACTIVITY | REPO |", "| :--: | :-- | :-- |"]
     for e in events:
         text = _event_text(e)
         if not text:
@@ -314,13 +477,12 @@ def build_activity_section() -> str:
         repo_name = repo_full.split("/")[-1]
         when = (dt.datetime.strptime(e["created_at"], "%Y-%m-%dT%H:%M:%SZ")
                 .replace(tzinfo=dt.timezone.utc).astimezone(TZ_BJ))
-        lines.append(f"- `{when:%m-%d}` **{text}** [{repo_name}]"
-                     f"(https://github.com/{repo_full})")
-        if len(lines) == 8:
+        rows.append(f"| `{when:%m-%d}` | {text} | [{repo_name}](https://github.com/{repo_full}) |")
+        if len(rows) == 10:
             break
-    if not lines:
-        return header + "_最近没有公开动态。_"
-    return header + "\n".join(lines)
+    if len(rows) == 2:
+        return header + "_No public activity recently._"
+    return header + "\n".join(rows)
 
 # --------------------------------------------------------------- festival.json
 
@@ -330,7 +492,7 @@ def write_festival_json(key: str, today: dt.date) -> bool:
     next_name, next_days = next_festival(today, key)
     data = {"key": key, "name": t["name"], "tagline": t["tagline"],
             "detail": t["detail"], "date_label": festival_date_label(key, today),
-            "accent": t["accent"], "gradient": t["gradient"]}
+            "accent": t["accent"], "gradient": t["gradient"], "effect": effect_of(key)}
     if next_name and next_days is not None:
         data["next"] = {"name": next_name, "in_days": next_days}
     os.makedirs(os.path.dirname(FESTIVAL_JSON_PATH), exist_ok=True)
@@ -378,7 +540,9 @@ def main():
     changed = write_festival_json(key, TODAY)
     changed |= write_theme_css(key)
     changed |= write_headers(key)
+    changed |= write_motifs()
     new_readme = replace_section(readme, "FESTIVAL", build_festival_section(key, TODAY))
+    new_readme = replace_section(new_readme, "PORTAL", build_portal_section(key))
     new_readme = replace_section(new_readme, "REPOS", build_repos_section())
     new_readme = replace_section(new_readme, "ACTIVITY", build_activity_section())
     if new_readme != readme:
