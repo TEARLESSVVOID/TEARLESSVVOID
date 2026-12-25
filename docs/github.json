@@ -1,7 +1,7 @@
 {
-  "updated_at": "2026-12-25 19:36 UTC+8",
+  "updated_at": "2026-12-25 19:50 UTC+8",
   "profile": {
-    "public_repos": 12,
+    "public_repos": 11,
     "followers": 2,
     "following": 1,
     "since": 2024
@@ -70,14 +70,6 @@
       "language": "Lua",
       "stars": 1,
       "pushed_at": "2026-08-09T04:39:54Z"
-    },
-    {
-      "name": "OpenPCL",
-      "html_url": "https://github.com/TEARLESSVVOID/OpenPCL",
-      "description": "OpenPCL: open-source Plain Craft Launcher 2 maintenance branch",
-      "language": "",
-      "stars": 0,
-      "pushed_at": "2026-07-26T05:51:20Z"
     },
     {
       "name": "CodeWalker-CN",
