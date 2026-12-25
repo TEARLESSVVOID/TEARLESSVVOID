@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-个人主页自动维护脚本（由 GitHub Actions 每天调用，本地也可直接运行）：
-  1. 按当天日期（含农历）切换节日主题，SVG 化渲染 README 节日区块（徽章 + 详细祝福）
-  2. 抓取最近更新的仓库与公开动态，写入 README
-  3. 生成与主题同色的 SVG 区块标题（assets/headers/*.svg）
-  4. 写出 docs/festival.json，供 GitHub Pages 主页同步节日主题与倒计时
+Profile auto-maintenance (called daily by GitHub Actions, also runnable locally):
+  1. Pick today's festival theme (lunar + solar calendar) — all copy in English
+  2. Fetch GitHub repos / activity / profile, write README marker sections
+  3. Generate theme-colored SVG assets with content-hashed filenames
+     (headers, repo cards, activity rows) so GitHub image cache never freezes old colors
+  4. Emit docs/festival.json, docs/theme.css and docs/github.json for GitHub Pages
 """
 import datetime as dt
+import hashlib
 import json
 import os
 import re
@@ -22,70 +24,70 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 README_PATH = os.path.join(ROOT, "README.md")
 FESTIVAL_JSON_PATH = os.path.join(ROOT, "docs", "festival.json")
 THEME_CSS_PATH = os.path.join(ROOT, "docs", "theme.css")
+GITHUB_JSON_PATH = os.path.join(ROOT, "docs", "github.json")
 HEADERS_DIR = os.path.join(ROOT, "assets", "headers")
 MOTIF_DIR = os.path.join(ROOT, "assets", "festival")
+CARDS_DIR = os.path.join(ROOT, "assets", "cards")
 
 TZ_BJ = dt.timezone(dt.timedelta(hours=8))
 TODAY = dt.datetime.now(TZ_BJ).date()
 
-# --------------------------------------------------------------- 节日主题库
-# gradient 供 capsule-render 横幅使用；accent 供主页与 SVG 标题取色；
-# detail 为节日详细祝福语；date_label 由日期判定函数生成。
+# --------------------------------------------------------------- Festival themes
 THEMES = {
-    "default":   {"name": "虚无漫游", "emoji": "🌌", "tagline": "于虚无之中，用 AI 构建星图",
-                  "detail": "寻常日子里，星图依然缓缓展开——把每个想法交给 AI，看它在虚空中亮起。",
+    "default":   {"name": "Void Wanderer", "tagline": "Building star maps out of the void with AI",
+                  "detail": "On ordinary days the star map keeps unfolding — hand each idea to AI and watch it light up in the dark.",
                   "accent": "#8b7cf6", "gradient": "0:0f0c29,50:302b63,100:24243e"},
-    "chunjie":   {"name": "春节", "emoji": "🧨", "tagline": "新岁启封，万事胜意",
-                  "detail": "一元复始，万象更新。愿新的一年，每个想法都能落地生花。",
+    "chunjie":   {"name": "Lunar New Year", "tagline": "A new year unfolds, may everything go your way",
+                  "detail": "Fresh start, all things renewed. May every idea take root and bloom this year.",
                   "accent": "#e63946", "gradient": "0:c1121f,100:f8b500"},
-    "chuxi":     {"name": "除夕", "emoji": "🏮", "tagline": "辞旧迎新，灯火可亲",
-                  "detail": "岁末最后一夜，灯火最暖。愿阖家团圆，旧愿皆已偿，新年胜旧年。",
+    "chuxi":     {"name": "Lunar New Year's Eve", "tagline": "Lights warm, old and new meet",
+                  "detail": "The last night of the year glows warmest. May families reunite and the new year outshine the old.",
                   "accent": "#f4a261", "gradient": "0:9d0208,100:d62828"},
-    "yuanxiao":  {"name": "元宵", "emoji": "🍡", "tagline": "火树银花，月圆人圆",
-                  "detail": "正月十五闹元宵，灯月交辉。愿此后诸事圆满，步步生光。",
+    "yuanxiao":  {"name": "Lantern Festival", "tagline": "Lanterns and moonlight, full and bright",
+                  "detail": "The fifteenth night of the first lunar month. May everything from here on be whole and bright.",
                   "accent": "#ff8c42", "gradient": "0:ff6b35,100:f7c548"},
-    "qingren":   {"name": "情人节", "emoji": "💝", "tagline": "代码与浪漫皆不可辜负",
-                  "detail": "爱与被爱都是幸运。今天，把浪漫也分给代码一半。",
+    "qingren":   {"name": "Valentine's Day", "tagline": "Code and romance both deserve devotion",
+                  "detail": "To love and be loved is a kind of luck. Share a little romance with your code today.",
                   "accent": "#ff70a6", "gradient": "0:ff70a6,100:ffaf7b"},
-    "qingming":  {"name": "清明", "emoji": "🌿", "tagline": "风清景明，慎终追远",
-                  "detail": "天清气明，万物生辉。愿所念之人，安好如初。",
+    "qingming":  {"name": "Qingming Festival", "tagline": "Clear skies, gentle breeze, quiet remembrance",
+                  "detail": "The air is clear and all things shine. May those we miss be well.",
                   "accent": "#74a57f", "gradient": "0:134e5e,100:71b280"},
-    "laodong":   {"name": "劳动节", "emoji": "🛠️", "tagline": "劳动最光荣，摸鱼最快乐",
-                  "detail": "所有了不起的作品，都始于一次次不起眼的劳动。今天也请理直气壮地休息。",
+    "laodong":   {"name": "Labor Day", "tagline": "Hard work shines, rest feels best",
+                  "detail": "Every great piece of work begins with unglamorous effort. Take a well-earned rest today.",
                   "accent": "#f77f00", "gradient": "0:f77f00,100:fcbf49"},
-    "ertong":    {"name": "儿童节", "emoji": "🎈", "tagline": "永远好奇，永远年轻",
-                  "detail": "童心未泯是件值得骄傲的事。愿我们永远好奇，永远热泪盈眶。",
+    "ertong":    {"name": "Children's Day", "tagline": "Stay curious, stay young",
+                  "detail": "Keeping a child's heart is something to be proud of. May we always stay curious.",
                   "accent": "#ff6b9d", "gradient": "0:ff9a9e,100:fad0c4"},
-    "duanwu":    {"name": "端午", "emoji": "🐲", "tagline": "粽叶飘香，龙舟竞渡",
-                  "detail": "粽香艾绿，仲夏端阳。愿百毒不侵，诸事顺遂。",
+    "duanwu":    {"name": "Dragon Boat Festival", "tagline": "Zongzi in the air, dragon boats on the river",
+                  "detail": "A midsummer festival of mugwort and rice dumplings. May health and good fortune stay with you.",
                   "accent": "#2a9d8f", "gradient": "0:1d976c,100:93f9b9"},
-    "qixi":      {"name": "七夕", "emoji": "🌠", "tagline": "银河为证，星语心愿",
-                  "detail": "迢迢牵牛星，皎皎河汉女。愿天下有情人终成眷属。",
+    "qixi":      {"name": "Qixi Festival", "tagline": "The Milky Way bears witness to every wish",
+                  "detail": "Across the silver river, may every pair of lovers find each other.",
                   "accent": "#c77dff", "gradient": "0:654ea3,100:eaafc8"},
-    "zhongqiu":  {"name": "中秋", "emoji": "🥮", "tagline": "皓月当空，千里共婵娟",
-                  "detail": "海上生明月，天涯共此时。愿人月两团圆。",
+    "zhongqiu":  {"name": "Mid-Autumn Festival", "tagline": "Bright moon above, one sky for all",
+                  "detail": "The moon rises over the sea, shared from every shore. May reunion find you.",
                   "accent": "#ffd166", "gradient": "0:141e30,100:243b55"},
-    "chongyang": {"name": "重阳", "emoji": "🍂", "tagline": "登高望远，秋色正好",
-                  "detail": "遍插茱萸，登高怀远。愿岁岁年年，长长久久。",
+    "chongyang": {"name": "Double Ninth Festival", "tagline": "Climb high, look far, autumn in full glow",
+                  "detail": "Cornel sprigs and distant hills. May the years be long and kind.",
                   "accent": "#e9c46a", "gradient": "0:b79891,100:94716b"},
-    "guoqing":   {"name": "国庆节", "emoji": "🇨🇳", "tagline": "山河远阔，国泰民安",
-                  "detail": "与国同庆，与月同辉。愿山河无恙，家国梦圆。",
+    "guoqing":   {"name": "National Day", "tagline": "Vast land, peaceful nation",
+                  "detail": "Celebrating with the nation, shining with the moon. May all be well.",
                   "accent": "#e63946", "gradient": "0:d31027,100:ea384d"},
-    "wansheng":  {"name": "万圣夜", "emoji": "🎃", "tagline": "不给糖，就捣蛋",
-                  "detail": "南瓜灯已经点亮，今晚允许一切古怪又可爱的存在出没。",
+    "wansheng":  {"name": "Halloween", "tagline": "Trick or treat",
+                  "detail": "The jack-o'-lanterns are lit — tonight everything odd and adorable is allowed out.",
                   "accent": "#ff7518", "gradient": "0:2b0f3a,100:ff7518"},
-    "shengdan":  {"name": "圣诞", "emoji": "🎄", "tagline": "Merry Christmas · 平安喜乐",
-                  "detail": "铃儿响叮当，长袜里藏着惊喜。愿平安与快乐与你同在。",
+    "shengdan":  {"name": "Christmas", "tagline": "Merry Christmas · peace and joy",
+                  "detail": "Jingle bells and surprises in stockings. May peace and joy be with you.",
                   "accent": "#c1121f", "gradient": "0:c1121f,100:2a9d8f"},
-    "kuannian":  {"name": "跨年夜", "emoji": "✨", "tagline": "旧岁将尽，万象更新",
-                  "detail": "今夜零点的钟声，是旧年的谢幕，也是新年的序章。",
+    "kuannian":  {"name": "New Year's Eve", "tagline": "The old year closes, all things renew",
+                  "detail": "Tonight's midnight bell is the finale of one year and the prelude of the next.",
                   "accent": "#ffd166", "gradient": "0:fc466b,100:3f5efb"},
-    "yuandan":   {"name": "元旦", "emoji": "🎉", "tagline": "一元复始，旭日初升",
-                  "detail": "旧页翻过，新篇开启。愿今年所有的努力，都是明年的惊喜。",
+    "yuandan":   {"name": "New Year's Day", "tagline": "First dawn, first page",
+                  "detail": "The old page turns, a new chapter opens. May this year's effort become next year's surprise.",
                   "accent": "#4cc9f0", "gradient": "0:0093e9,100:80d0c7"},
 }
 
-# 每个节日对应的动态氛围效果（README 装饰图案 + 网站粒子动画共用同一套分类）
+# Festival → ambient effect (shared by README motif SVG and site canvas particles)
 EFFECT_BY_KEY = {
     "default": "star",
     "chunjie": "lantern", "chuxi": "lantern", "yuanxiao": "lantern",
@@ -103,18 +105,13 @@ MOTIF_EFFECTS = ("star", "snow", "lantern", "petal", "leaf", "firework", "moon",
 def effect_of(key: str) -> str:
     return EFFECT_BY_KEY.get(key, "star")
 
-# --------------------------------------------------------------- 节日判定
+# --------------------------------------------------------------- Festival detection
 
 LUNAR_KEYS = {"chuxi", "chunjie", "yuanxiao", "duanwu", "qixi", "zhongqiu", "chongyang"}
-LUNAR_MONTHS_CN = ["正月", "二月", "三月", "四月", "五月", "六月",
-                   "七月", "八月", "九月", "十月", "冬月", "腊月"]
-LUNAR_DAYS_CN = ["初一", "初二", "初三", "初四", "初五", "初六", "初七", "初八", "初九", "初十",
-                 "十一", "十二", "十三", "十四", "十五", "十六", "十七", "十八", "十九", "二十",
-                 "廿一", "廿二", "廿三", "廿四", "廿五", "廿六", "廿七", "廿八", "廿九", "三十"]
+MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 
 def qingming_date(year: int) -> dt.date:
-    """寿星通用公式计算 21 世纪清明节气日期。"""
     y = year % 100
     day = int(y * 0.2422 + 4.81) - y // 4
     return dt.date(year, 4, day)
@@ -126,7 +123,6 @@ def lunar_ymd(d: dt.date) -> tuple[int, int]:
 
 
 def is_chuxi(d: dt.date) -> bool:
-    """除夕 = 农历正月初一的前一天。"""
     n = d + dt.timedelta(days=1)
     ln = LunarDate.from_solar_date(n.year, n.month, n.day)
     return (ln.month, ln.day) == (1, 1)
@@ -140,7 +136,6 @@ def detect_festival(d: dt.date) -> str:
                  (7, 7): "qixi", (8, 15): "zhongqiu", (9, 9): "chongyang"}
     if (lm, lday) in lunar_map:
         return lunar_map[(lm, lday)]
-
     solar_map = {(1, 1): "yuandan", (2, 14): "qingren", (5, 1): "laodong",
                  (6, 1): "ertong", (10, 1): "guoqing", (10, 31): "wansheng",
                  (12, 31): "kuannian"}
@@ -155,15 +150,14 @@ def detect_festival(d: dt.date) -> str:
 
 def festival_date_label(key: str, d: dt.date) -> str:
     if key == "shengdan":
-        return "12月24日至26日"
+        return "Dec 24 – 26"
     if key in LUNAR_KEYS:
         lm, lday = lunar_ymd(d)
-        return f"农历{LUNAR_MONTHS_CN[lm - 1]}{LUNAR_DAYS_CN[lday - 1]}"
-    return f"{d.month}月{d.day}日"
+        return f"Lunar {lm}/{lday}"
+    return f"{MONTHS_EN[d.month - 1]} {d.day}"
 
 
 def next_festival(d: dt.date, current_key: str) -> tuple[str | None, int | None]:
-    """向后查找下一个节日（跳过当前主题），返回 (名称, 距今天数)。"""
     for i in range(1, 400):
         nd = d + dt.timedelta(days=i)
         key = detect_festival(nd)
@@ -171,7 +165,7 @@ def next_festival(d: dt.date, current_key: str) -> tuple[str | None, int | None]
             return THEMES[key]["name"], i
     return None, None
 
-# --------------------------------------------------------------- GitHub API
+# --------------------------------------------------------------- GitHub API & snapshot
 
 
 def api(url: str):
@@ -184,11 +178,115 @@ def api(url: str):
     with urllib.request.urlopen(req, timeout=30) as resp:
         return json.loads(resp.read().decode("utf-8"))
 
-# --------------------------------------------------------------- SVG 工具
+
+def _event_text(e) -> str | None:
+    payload = e.get("payload", {})
+    action = payload.get("action")
+    kind = e.get("type")
+    if kind == "PushEvent":
+        n = payload.get("size", 1)
+        return f"pushed {n} commit{'s' if n != 1 else ''} to"
+    if kind == "CreateEvent":
+        ref_type = payload.get("ref_type")
+        if ref_type == "repository":
+            return "created a new repository"
+        return f"created {ref_type or 'branch'} {payload.get('ref') or ''} in"
+    if kind == "WatchEvent":
+        return "starred"
+    if kind == "ForkEvent":
+        return "forked"
+    if kind == "IssuesEvent":
+        return "opened an issue on" if action == "opened" else "updated an issue on"
+    if kind == "PullRequestEvent":
+        return "opened a pull request on" if action == "opened" else "updated a pull request on"
+    if kind == "IssueCommentEvent":
+        return "commented on"
+    if kind == "ReleaseEvent":
+        return "published a release of"
+    if kind == "PublicEvent":
+        return "open-sourced"
+    return None
+
+
+def _norm_repo(r: dict) -> dict:
+    return {
+        "name": r["name"],
+        "html_url": r.get("html_url") or f"https://github.com/{OWNER}/{r['name']}",
+        "description": (r.get("description") or "").strip(),
+        "language": r.get("language") or "",
+        "stars": r.get("stargazers_count") or 0,
+        "pushed_at": r.get("pushed_at") or "",
+    }
+
+
+def _norm_activity(e: dict) -> dict | None:
+    text = _event_text(e)
+    if not text:
+        return None
+    full = e["repo"]["name"]
+    when = (dt.datetime.strptime(e["created_at"], "%Y-%m-%dT%H:%M:%SZ")
+            .replace(tzinfo=dt.timezone.utc).astimezone(TZ_BJ))
+    return {"date": when.strftime("%m-%d"), "verb": text,
+            "repo": full.split("/")[-1], "repo_url": f"https://github.com/{full}"}
+
+
+def _read_json(path: str):
+    if os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8") as f:
+                return json.load(f)
+        except Exception:
+            return None
+    return None
+
+
+def build_snapshot() -> tuple[dict, bool]:
+    prev = _read_json(GITHUB_JSON_PATH) or {"updated_at": "", "profile": {}, "repos": [], "activity": []}
+    try:
+        user = api(f"https://api.github.com/users/{OWNER}")
+        repos_raw = api(f"https://api.github.com/users/{OWNER}/repos?sort=pushed&per_page=100")
+        events_raw = api(f"https://api.github.com/users/{OWNER}/events/public?per_page=40")
+    except Exception:
+        return prev, False
+
+    repos = [_norm_repo(r) for r in repos_raw if r["name"] != OWNER][:12]
+    activity = [a for a in (_norm_activity(e) for e in events_raw) if a][:10]
+    profile = {
+        "public_repos": user.get("public_repos", 0),
+        "followers": user.get("followers", 0),
+        "following": user.get("following", 0),
+        "since": int(user["created_at"][:4]) if user.get("created_at") else None,
+    }
+    snap = {"updated_at": dt.datetime.now(TZ_BJ).strftime("%Y-%m-%d %H:%M UTC+8"),
+            "profile": profile, "repos": repos, "activity": activity}
+    return snap, True
+
+# --------------------------------------------------------------- SVG helpers
+
+
+def _esc(s: str) -> str:
+    return (str(s).replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;").replace('"', "&quot;"))
+
+
+def _hash(s: str) -> str:
+    return hashlib.md5(s.encode("utf-8")).hexdigest()[:8]
+
+
+def _write_if_changed(path: str, content: str) -> bool:
+    old = None
+    if os.path.exists(path):
+        with open(path, encoding="utf-8") as f:
+            old = f.read()
+    if content != old:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        with open(path, "w", encoding="utf-8", newline="\n") as f:
+            f.write(content)
+        return True
+    return False
 
 
 def _badge(label: str, value: str, color: str, logo: str = "") -> str:
-    """shields.io 徽章（SVG）URL，color 为不带 # 的十六进制色值。"""
     extra = f"&logo={logo}&logoColor=white" if logo else ""
     return (f"https://img.shields.io/badge/{quote(label, safe='')}-"
             f"{quote(value, safe='')}-{color}"
@@ -196,7 +294,6 @@ def _badge(label: str, value: str, color: str, logo: str = "") -> str:
 
 
 def _header_svg(text: str, accent: str) -> str:
-    """生成区块标题 SVG（英文大写字母 + 主题色渐变）。"""
     underline = min(int(len(text) * 16.5) + 8, 404)
     return f'''<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="420" height="62" viewBox="0 0 420 62" role="img" aria-label="{text}">
@@ -212,24 +309,23 @@ def _header_svg(text: str, accent: str) -> str:
 '''
 
 
-def write_headers(key: str) -> bool:
-    """按主题色生成 README 区块标题 SVG，内容无变化时不写入。"""
+def write_headers(key: str) -> tuple[dict, bool]:
+    """Theme-colored section headings with content-hashed filenames."""
     t = THEMES[key]
     os.makedirs(HEADERS_DIR, exist_ok=True)
-    changed = False
+    names, keep, changed = {}, set(), False
     for slug, text in (("portal", "STELLAR PORTAL"), ("repos", "RECENTLY UPDATED"),
                        ("activity", "RECENT ACTIVITY")):
         svg = _header_svg(text, t["accent"])
-        path = os.path.join(HEADERS_DIR, f"{slug}.svg")
-        old = None
-        if os.path.exists(path):
-            with open(path, encoding="utf-8") as f:
-                old = f.read()
-        if svg != old:
-            with open(path, "w", encoding="utf-8", newline="\n") as f:
-                f.write(svg)
+        fname = f"{slug}-{_hash(svg)}.svg"
+        keep.add(fname)
+        names[slug] = fname
+        changed |= _write_if_changed(os.path.join(HEADERS_DIR, fname), svg)
+    for f in os.listdir(HEADERS_DIR):
+        if f.endswith(".svg") and f not in keep:
+            os.remove(os.path.join(HEADERS_DIR, f))
             changed = True
-    return changed
+    return names, changed
 
 
 def _star_path(x: float, y: float, r: float) -> str:
@@ -239,7 +335,6 @@ def _star_path(x: float, y: float, r: float) -> str:
 
 
 def _motif_svg(effect: str) -> str:
-    """节日专属氛围装饰条（640x84），不同节日不同图案，带轻微闪烁动画。"""
     W, H = 640, 84
     parts = []
     if effect == "snow":
@@ -330,29 +425,127 @@ def _motif_svg(effect: str) -> str:
 
 
 def write_motifs() -> bool:
-    """生成全部节日氛围装饰 SVG（内容稳定，仅缺失或变化时写入）。"""
-    os.makedirs(MOTIF_DIR, exist_ok=True)
     changed = False
     for effect in MOTIF_EFFECTS:
-        svg = _motif_svg(effect)
-        path = os.path.join(MOTIF_DIR, f"{effect}.svg")
-        old = None
-        if os.path.exists(path):
-            with open(path, encoding="utf-8") as f:
-                old = f.read()
-        if svg != old:
-            with open(path, "w", encoding="utf-8", newline="\n") as f:
-                f.write(svg)
-            changed = True
+        changed |= _write_if_changed(os.path.join(MOTIF_DIR, f"{effect}.svg"), _motif_svg(effect))
     return changed
 
+# --------------------------------------------------------------- Themed cards
 
-def _header_img(slug: str, alt: str) -> str:
+
+def _repo_card_svg(r: dict, accent: str) -> str:
+    name = r["name"]
+    if len(name) > 26:
+        name = name[:25] + "…"
+    desc = r.get("description") or "No description"
+    if len(desc) > 54:
+        desc = desc[:51] + "…"
+    lang = r.get("language") or ""
+    stars = r.get("stars") or 0
+    try:
+        when = (dt.datetime.strptime(r.get("pushed_at") or "", "%Y-%m-%dT%H:%M:%SZ")
+                .replace(tzinfo=dt.timezone.utc).astimezone(TZ_BJ)).strftime("%b %d")
+    except Exception:
+        when = "—"
+    pill, star_x = "", 20
+    if lang:
+        pw = int(len(lang) * 6.6) + 20
+        pill = (f'<rect x="18" y="72" width="{pw}" height="20" rx="10" fill="{accent}" fill-opacity="0.16"/>'
+                f'<text x="{18 + pw/2:.0f}" y="86" text-anchor="middle" font-family="Segoe UI,Helvetica,Arial,sans-serif" '
+                f'font-size="10.5" font-weight="700" fill="{accent}">{_esc(lang)}</text>')
+        star_x = 18 + pw + 14
+    star = (f'<text x="{star_x}" y="86" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="11" '
+            f'fill="#9b9ab0">★ {stars}</text>') if stars else ""
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="410" height="104" viewBox="0 0 410 104" role="img" aria-label="{_esc(r['name'])}">
+  <defs>
+    <linearGradient id="a" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="{accent}" stop-opacity="0.20"/>
+      <stop offset="1" stop-color="{accent}" stop-opacity="0.02"/>
+    </linearGradient>
+  </defs>
+  <rect x="1" y="1" width="408" height="102" rx="12" fill="#0d1117" stroke="{accent}" stroke-opacity="0.38"/>
+  <rect x="1" y="1" width="408" height="102" rx="12" fill="url(#a)"/>
+  <rect x="14" y="17" width="3" height="19" rx="1.5" fill="{accent}"/>
+  <text x="26" y="33" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="16.5" font-weight="700" fill="#e6e6f0">{_esc(name)}</text>
+  <text x="392" y="31" text-anchor="end" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="15" fill="{accent}">↗</text>
+  <text x="20" y="57" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="12.5" fill="#9b9ab0">{_esc(desc)}</text>
+  {pill}
+  {star}
+  <text x="392" y="86" text-anchor="end" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="11" fill="#9b9ab0">Updated {when}</text>
+</svg>
+'''
+
+
+def _activity_row_svg(a: dict, accent: str) -> str:
+    date, verb, repo = a["date"], a["verb"], a["repo"]
+    repo_x = 104 + int(len(verb) * 7.1) + 10
+    if len(repo) > 34:
+        repo = repo[:33] + "…"
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="860" height="38" viewBox="0 0 860 38" role="img" aria-label="{_esc(date + ' ' + verb + ' ' + repo)}">
+  <rect x="0.5" y="0.5" width="859" height="37" rx="9" fill="#0d1117" stroke="#ffffff" stroke-opacity="0.08"/>
+  <rect x="1" y="8" width="3" height="22" rx="1.5" fill="{accent}"/>
+  <text x="18" y="24" font-family="Consolas,Menlo,monospace" font-size="12" fill="#8b90a0">{date}</text>
+  <path d="{_star_path(88, 19, 5)}" fill="{accent}"/>
+  <text x="104" y="24" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#c9d1d9">{_esc(verb)}</text>
+  <text x="{repo_x}" y="24" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="{accent}">{_esc(repo)}</text>
+</svg>
+'''
+
+
+def write_cards(key: str, snap: dict) -> tuple[list, list, bool]:
+    """Theme-colored repo cards + activity rows, content-hashed filenames (cache-proof)."""
+    accent = THEMES[key]["accent"]
+    os.makedirs(CARDS_DIR, exist_ok=True)
+    changed, keep = False, set()
+    repo_files, act_files = [], []
+    for i, r in enumerate(snap.get("repos", [])[:6], 1):
+        svg = _repo_card_svg(r, accent)
+        fname = f"repo-{i:02d}-{_hash(svg)}.svg"
+        repo_files.append((fname, r))
+        keep.add(fname)
+        changed |= _write_if_changed(os.path.join(CARDS_DIR, fname), svg)
+    for i, a in enumerate(snap.get("activity", [])[:8], 1):
+        svg = _activity_row_svg(a, accent)
+        fname = f"act-{i:02d}-{_hash(svg)}.svg"
+        act_files.append((fname, a))
+        keep.add(fname)
+        changed |= _write_if_changed(os.path.join(CARDS_DIR, fname), svg)
+    for f in os.listdir(CARDS_DIR):
+        if f.endswith(".svg") and f not in keep:
+            os.remove(os.path.join(CARDS_DIR, f))
+            changed = True
+    return repo_files, act_files, changed
+
+# --------------------------------------------------------------- JSON / CSS outputs
+
+
+def write_github_snapshot(snap: dict) -> bool:
+    return _write_if_changed(GITHUB_JSON_PATH, json.dumps(snap, ensure_ascii=False, indent=2) + "\n")
+
+
+def write_festival_json(key: str, today: dt.date) -> bool:
+    t = THEMES[key]
+    next_name, next_days = next_festival(today, key)
+    data = {"key": key, "name": t["name"], "tagline": t["tagline"],
+            "detail": t["detail"], "date_label": festival_date_label(key, today),
+            "accent": t["accent"], "gradient": t["gradient"], "effect": effect_of(key)}
+    if next_name and next_days is not None:
+        data["next"] = {"name": next_name, "in_days": next_days}
+    return _write_if_changed(FESTIVAL_JSON_PATH, json.dumps(data, ensure_ascii=False, indent=2) + "\n")
+
+
+def write_theme_css(key: str) -> bool:
+    new = ("/* Auto-generated by scripts/update_profile.py — do not edit */\n"
+           f":root {{ --accent: {THEMES[key]['accent']}; }}\n")
+    return _write_if_changed(THEME_CSS_PATH, new)
+
+# --------------------------------------------------------------- README sections
+
+
+def _header_img(fname: str, alt: str) -> str:
     return (f'<p align="center">\n'
-            f'  <img width="420" src="assets/headers/{slug}.svg" alt="{alt}" />\n'
+            f'  <img width="420" src="assets/headers/{fname}" alt="{alt}" />\n'
             f'</p>')
-
-# --------------------------------------------------------------- README 区块
 
 
 def build_festival_section(key: str, today: dt.date) -> str:
@@ -364,193 +557,86 @@ def build_festival_section(key: str, today: dt.date) -> str:
     accent = t["accent"].lstrip("#")
     date_label = festival_date_label(key, today)
     next_name, next_days = next_festival(today, key)
-
     badges = [
         f'<a href="{SITE_URL}"><img src="{_badge("FESTIVAL", t["name"], accent)}" alt="FESTIVAL" /></a>',
         f'<img src="{_badge("DATE", date_label, "30363d")}" alt="DATE" />',
     ]
     if next_name and next_days is not None:
         badges.append(f'<img src="{_badge("NEXT", f"{next_name} · {next_days}d", "30363d")}" alt="NEXT" />')
-    badge_row = "<p align=\"center\">\n  " + "\n  ".join(badges) + "\n</p>"
+    badge_row = '<p align="center">\n  ' + "\n  ".join(badges) + "\n</p>"
     motif = (f'<p align="center">\n'
              f'  <img width="560" src="assets/festival/{effect}.svg" alt="" />\n'
              f'</p>')
-
-    return (f'<p align="center">\n'
-            f'  <img width="100%" src="{banner}" alt="TEARLESSVVOID" />\n'
-            f'</p>\n\n'
-            f'{badge_row}\n\n'
-            f'{motif}\n\n'
-            f'> **{t["name"]}** — {t["tagline"]}。{t["detail"]}')
+    return (f'<p align="center">\n  <img width="100%" src="{banner}" alt="TEARLESSVVOID" />\n</p>\n\n'
+            f'{badge_row}\n\n{motif}\n\n'
+            f'> **{t["name"]}** — {t["tagline"]}. {t["detail"]}')
 
 
-def build_portal_section(key: str) -> str:
+def build_portal_section(key: str, headers: dict) -> str:
     accent = THEMES[key]["accent"].lstrip("#")
-    return (f'<p align="center">\n'
-            f'  <img width="420" src="assets/headers/portal.svg" alt="STELLAR PORTAL" />\n'
-            f'</p>\n\n'
+    return (f'{_header_img(headers["portal"], "STELLAR PORTAL")}\n\n'
             f'<p align="center">\n'
             f'  <a href="{SITE_URL}"><img src="{_badge("STELLAR PORTAL", "tearlessvvoid.github.io/TEARLESSVVOID", accent, logo="githubpages")}" alt="STELLAR PORTAL" /></a>\n'
             f'  <img src="https://komarev.com/ghpvc/?username={OWNER}&color={accent}&style=for-the-badge&label=VISITORS" alt="VISITORS" />\n'
             f'</p>')
 
 
-def _pushed_label(value: str) -> str:
-    try:
-        when = (dt.datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ")
-                .replace(tzinfo=dt.timezone.utc).astimezone(TZ_BJ))
-        return f"{when:%m-%d}"
-    except Exception:
-        return "—"
+def build_repos_section(headers: dict, repo_files: list) -> str:
+    header = _header_img(headers["repos"], "RECENTLY UPDATED")
+    if not repo_files:
+        return header + ('\n\n<p align="center"><sub>Repository list is temporarily '
+                         'unavailable — retrying automatically.</sub></p>')
+    cards = [f'<a href="{r["html_url"]}"><img width="410" src="assets/cards/{fname}" '
+             f'alt="{_esc(r["name"])}" /></a>' for fname, r in repo_files]
+    lines = ["  " + "&nbsp; ".join(cards[i:i + 2]) for i in range(0, len(cards), 2)]
+    return header + '\n\n<p align="center">\n' + "<br>\n".join(lines) + "\n</p>"
 
 
-def build_repos_section() -> str:
-    header = _header_img("repos", "RECENTLY UPDATED") + "\n\n"
-    try:
-        repos = api(f"https://api.github.com/users/{OWNER}/repos?sort=pushed&per_page=50")
-    except Exception:
-        return header + "_Repository list is temporarily unavailable — retrying automatically._"
-    repos = [r for r in repos if r["name"] != OWNER][:6]
-    if not repos:
-        return header + "_No public repositories yet._"
+def build_activity_section(headers: dict, act_files: list) -> str:
+    header = _header_img(headers["activity"], "RECENT ACTIVITY")
+    if not act_files:
+        return header + ('\n\n<p align="center"><sub>No public activity recently — '
+                         'check back soon.</sub></p>')
+    rows = []
+    for fname, a in act_files:
+        alt = _esc(f'{a["date"]} {a["verb"]} {a["repo"]}')
+        rows.append(f'  <a href="{a["repo_url"]}"><img width="100%" src="assets/cards/{fname}" alt="{alt}" /></a>')
+    return header + '\n\n<p align="center">\n' + "<br>\n".join(rows) + "\n</p>"
 
-    rows = ["| REPOSITORY | ABOUT | UPDATED |", "| :-- | :-- | :--: |"]
-    for r in repos:
-        name = r["name"]
-        desc = (r.get("description") or "—").replace("|", "／").replace("\n", " ").strip()
-        if len(desc) > 56:
-            desc = desc[:53] + "…"
-        meta = []
-        if r.get("language"):
-            meta.append(f"`{r['language']}`")
-        if r.get("stargazers_count"):
-            meta.append(f"★ {r['stargazers_count']}")
-        if meta:
-            about = f"{desc} · " + " · ".join(meta) if desc != "—" else " · ".join(meta)
-        else:
-            about = desc
-        rows.append(f"| [**{name}**](https://github.com/{OWNER}/{name}) | {about} | `{_pushed_label(r.get('pushed_at', ''))}` |")
-    return header + "\n".join(rows)
-
-
-def _event_text(e) -> str | None:
-    payload = e.get("payload", {})
-    action = payload.get("action")
-    kind = e.get("type")
-    if kind == "PushEvent":
-        n = payload.get("size", 1)
-        return f"pushed {n} commit{'s' if n != 1 else ''} to"
-    if kind == "CreateEvent":
-        ref_type = payload.get("ref_type")
-        if ref_type == "repository":
-            return "created a new repository"
-        return f"created {ref_type or 'branch'} `{payload.get('ref') or ''}` in"
-    if kind == "WatchEvent":
-        return "starred"
-    if kind == "ForkEvent":
-        return "forked"
-    if kind == "IssuesEvent":
-        return "opened an issue on" if action == "opened" else "updated an issue on"
-    if kind == "PullRequestEvent":
-        return "opened a pull request on" if action == "opened" else "updated a pull request on"
-    if kind == "IssueCommentEvent":
-        return "commented on"
-    if kind == "ReleaseEvent":
-        return "published a release of"
-    if kind == "PublicEvent":
-        return "open-sourced"
-    return None
-
-
-def build_activity_section() -> str:
-    header = _header_img("activity", "RECENT ACTIVITY") + "\n\n"
-    try:
-        events = api(f"https://api.github.com/users/{OWNER}/events/public?per_page=40")
-    except Exception:
-        return header + "_Activity feed is temporarily unavailable — retrying automatically._"
-    rows = ["| WHEN | ACTIVITY | REPO |", "| :--: | :-- | :-- |"]
-    for e in events:
-        text = _event_text(e)
-        if not text:
-            continue
-        repo_full = e["repo"]["name"]
-        repo_name = repo_full.split("/")[-1]
-        when = (dt.datetime.strptime(e["created_at"], "%Y-%m-%dT%H:%M:%SZ")
-                .replace(tzinfo=dt.timezone.utc).astimezone(TZ_BJ))
-        rows.append(f"| `{when:%m-%d}` | {text} | [{repo_name}](https://github.com/{repo_full}) |")
-        if len(rows) == 10:
-            break
-    if len(rows) == 2:
-        return header + "_No public activity recently._"
-    return header + "\n".join(rows)
-
-# --------------------------------------------------------------- festival.json
-
-
-def write_festival_json(key: str, today: dt.date) -> bool:
-    t = THEMES[key]
-    next_name, next_days = next_festival(today, key)
-    data = {"key": key, "name": t["name"], "tagline": t["tagline"],
-            "detail": t["detail"], "date_label": festival_date_label(key, today),
-            "accent": t["accent"], "gradient": t["gradient"], "effect": effect_of(key)}
-    if next_name and next_days is not None:
-        data["next"] = {"name": next_name, "in_days": next_days}
-    os.makedirs(os.path.dirname(FESTIVAL_JSON_PATH), exist_ok=True)
-    new = json.dumps(data, ensure_ascii=False, indent=2) + "\n"
-    old = None
-    if os.path.exists(FESTIVAL_JSON_PATH):
-        with open(FESTIVAL_JSON_PATH, encoding="utf-8") as f:
-            old = f.read()
-    if new != old:
-        with open(FESTIVAL_JSON_PATH, "w", encoding="utf-8", newline="\n") as f:
-            f.write(new)
-        return True
-    return False
-
-def write_theme_css(key: str) -> bool:
-    """把当日主题色提前写进 CSS，页面首帧即为节日色，避免刷新时闪回默认色。"""
-    accent = THEMES[key]["accent"]
-    new = ("/* 由 scripts/update_profile.py 自动生成，请勿手改 */\n"
-           f":root {{ --accent: {accent}; }}\n")
-    old = None
-    if os.path.exists(THEME_CSS_PATH):
-        with open(THEME_CSS_PATH, encoding="utf-8") as f:
-            old = f.read()
-    if new != old:
-        with open(THEME_CSS_PATH, "w", encoding="utf-8", newline="\n") as f:
-            f.write(new)
-        return True
-    return False
-
-# --------------------------------------------------------------- 主流程
+# --------------------------------------------------------------- Main
 
 
 def replace_section(text: str, name: str, content: str) -> str:
     pattern = re.compile(rf"(?s)(<!-- {name}:START -->\n).*?(<!-- {name}:END -->)")
-    return pattern.sub(lambda m: m.group(1) + content + "\n" + m.group(2),
-                       text, count=1)
+    return pattern.sub(lambda m: m.group(1) + content + "\n" + m.group(2), text, count=1)
 
 
 def main():
     key = detect_festival(TODAY)
     theme = THEMES[key]
+    snap, live = build_snapshot()
+
+    changed = False
+    changed |= write_github_snapshot(snap)
+    changed |= write_festival_json(key, TODAY)
+    changed |= write_theme_css(key)
+    headers, h_changed = write_headers(key)
+    changed |= h_changed
+    changed |= write_motifs()
+    repo_files, act_files, c_changed = write_cards(key, snap)
+    changed |= c_changed
+
     with open(README_PATH, encoding="utf-8") as f:
         readme = f.read()
-
-    changed = write_festival_json(key, TODAY)
-    changed |= write_theme_css(key)
-    changed |= write_headers(key)
-    changed |= write_motifs()
     new_readme = replace_section(readme, "FESTIVAL", build_festival_section(key, TODAY))
-    new_readme = replace_section(new_readme, "PORTAL", build_portal_section(key))
-    new_readme = replace_section(new_readme, "REPOS", build_repos_section())
-    new_readme = replace_section(new_readme, "ACTIVITY", build_activity_section())
+    new_readme = replace_section(new_readme, "PORTAL", build_portal_section(key, headers))
+    new_readme = replace_section(new_readme, "REPOS", build_repos_section(headers, repo_files))
+    new_readme = replace_section(new_readme, "ACTIVITY", build_activity_section(headers, act_files))
     if new_readme != readme:
         with open(README_PATH, "w", encoding="utf-8", newline="\n") as f:
             f.write(new_readme)
         changed = True
-
-    print(f"今日主题: {key} ({theme['name']}) | 内容变更: {'有' if changed else '无'}")
+    print(f"Theme: {key} ({theme['name']}) | live data: {live} | changed: {changed}")
 
 
 if __name__ == "__main__":

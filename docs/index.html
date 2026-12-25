@@ -1,15 +1,15 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>TEARLESSVVOID ✦ 虚无漫游</title>
-<meta name="description" content="TEARLESSVVOID 的个人主页 —— 于虚无之中，用 AI 构建。主题随节日自动切换。">
+<title>TEARLESSVVOID ✦ Stellar Portal</title>
+<meta name="description" content="TEARLESSVVOID's personal hub — building star maps out of the void with AI. The theme switches automatically with festivals.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2024%2024'%3E%3Cpath%20fill='%238b7cf6'%20d='M12%202l2.2%207.8L22%2012l-7.8%202.2L12%2022l-2.2-7.8L2%2012l7.8-2.2z'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="assets/style.css">
 <link rel="stylesheet" href="theme.css">
 <script>
-  /* 刷新时禁止浏览器恢复上次滚动位置，避免页面自动下滑 */
+  /* Never let the browser restore the previous scroll position on refresh */
   if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 </script>
 </head>
@@ -19,10 +19,10 @@
 <canvas id="fx" aria-hidden="true"></canvas>
 
 <header class="hero">
-  <img class="avatar" src="https://github.com/TEARLESSVVOID.png" alt="TEARLESSVVOID 头像" width="104" height="104">
+  <img class="avatar" src="https://github.com/TEARLESSVVOID.png" alt="TEARLESSVVOID avatar" width="104" height="104">
   <p class="kicker">GITHUB · PROFILE</p>
   <h1>TEARLESSVVOID</h1>
-  <p class="tagline">AI-driven developer · 于虚无之中，用 AI 构建星图</p>
+  <p class="tagline">AI-driven developer · Building star maps out of the void</p>
   <div class="hero-links">
     <a class="btn" href="https://github.com/TEARLESSVVOID" target="_blank" rel="noopener">GitHub</a>
     <a class="btn ghost" href="https://github.com/TEARLESSVVOID?tab=repositories" target="_blank" rel="noopener">Repositories</a>
@@ -46,10 +46,10 @@
     <h2>
       <svg class="h-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
       PROFILE
-      <span class="h-intro">关于这个星图</span>
+      <span class="h-intro">ABOUT THIS STAR MAP</span>
     </h2>
     <div class="profile-panel">
-      <p class="profile-line">不写模板代码，用 AI 把想法落成能跑的项目；偏爱 FiveM 工具与中文汉化，顺手维护一些小而美的开源分支。</p>
+      <p class="profile-line">I don't hand-write boilerplate — I hand ideas to AI and ship them as working projects, pages and automations. Drawn to FiveM tooling and localization branches, with a soft spot for small, clean open-source work.</p>
       <div class="stats" id="stats-grid">
         <div class="stat"><span class="stat-num" id="stat-repos">—</span><span class="stat-label">REPOSITORIES</span></div>
         <div class="stat"><span class="stat-num" id="stat-stars">—</span><span class="stat-label">STARS</span></div>
@@ -63,23 +63,23 @@
     <h2>
       <svg class="h-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
       FOCUS
-      <span class="h-intro">三条主线</span>
+      <span class="h-intro">THREE THREADS</span>
     </h2>
     <div class="focus-grid">
       <article class="focus-card">
         <svg class="focus-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
         <h3>AI-DRIVEN BUILD</h3>
-        <p>不手写代码，用 AI 把脑子里的点子变成能运行的项目、页面与自动化。</p>
+        <p>No hand-written code — ideas go in as prompts, and working projects, pages and automations come out.</p>
       </article>
       <article class="focus-card">
         <svg class="focus-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M9.4 4L3 12l6.4 8 1.6-1.2L6 12l5-6.8L9.4 4zm5.2 0L13 5.2 18 12l-5 6.8 1.6 1.2L21 12l-6.4-8z"/></svg>
         <h3>FIVEM TOOLING</h3>
-        <p>维护 Lua 小资源，搬运并汉化社区工具，例如 txAdmin 的中文分支。</p>
+        <p>Maintaining small Lua resources and porting community tools, such as the Chinese branch of txAdmin.</p>
       </article>
       <article class="focus-card">
         <svg class="focus-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 100 20 10 10 0 000-20zm0 2c1.7 0 3.3 2.2 3.8 5H8.2C8.7 6.2 10.3 4 12 4zM4.2 11h3.6c.1-1.9.5-3.6 1.2-5A8 8 0 004.2 11zm0 2a8 8 0 004.8 5c-.7-1.4-1.1-3.1-1.2-5H4.2zm5.6 0h4.4c-.1 2-.6 3.7-1.3 5h-1.8c-.7-1.3-1.2-3-1.3-5zm6.4 0c-.1 1.9-.5 3.6-1.2 5a8 8 0 004.8-5h-3.6zm3.6-2a8 8 0 00-4.8-5c.7 1.4 1.1 3.1 1.2 5h3.6z"/></svg>
         <h3>OPEN SOURCE</h3>
-        <p>持续同步上游、修补细节，让中文用户拿到顺手好用的版本。</p>
+        <p>Syncing upstream and patching the details, so localized users get a smooth, ready-to-use build.</p>
       </article>
     </div>
   </section>
@@ -88,10 +88,10 @@
     <h2>
       <svg class="h-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
       RECENTLY UPDATED
-      <span class="h-intro">最近推送</span>
+      <span class="h-intro">LATEST PUSHES</span>
     </h2>
     <div class="grid" id="repo-grid">
-      <div class="placeholder">正在从 GitHub 拉取…</div>
+      <div class="placeholder">Loading from GitHub…</div>
     </div>
   </section>
 
@@ -99,10 +99,10 @@
     <h2>
       <svg class="h-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z"/></svg>
       RECENT ACTIVITY
-      <span class="h-intro">最近动态</span>
+      <span class="h-intro">LATEST MOVES</span>
     </h2>
     <ul class="activity" id="activity-list">
-      <li class="placeholder">正在从 GitHub 拉取…</li>
+      <li class="placeholder">Loading from GitHub…</li>
     </ul>
   </section>
 </main>

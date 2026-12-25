@@ -1,14 +1,14 @@
 {
   "key": "shengdan",
-  "name": "圣诞",
-  "tagline": "Merry Christmas · 平安喜乐",
-  "detail": "铃儿响叮当，长袜里藏着惊喜。愿平安与快乐与你同在。",
-  "date_label": "12月24日至26日",
+  "name": "Christmas",
+  "tagline": "Merry Christmas · peace and joy",
+  "detail": "Jingle bells and surprises in stockings. May peace and joy be with you.",
+  "date_label": "Dec 24 – 26",
   "accent": "#c1121f",
   "gradient": "0:c1121f,100:2a9d8f",
   "effect": "snow",
   "next": {
-    "name": "跨年夜",
+    "name": "New Year's Eve",
     "in_days": 6
   }
 }

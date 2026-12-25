@@ -215,8 +215,11 @@ main {
   gap: 18px;
   padding: 22px 24px;
   border-radius: 16px;
-  background: var(--card);
-  border: 1px solid var(--border);
+  background: linear-gradient(140deg,
+    color-mix(in srgb, var(--accent) 10%, var(--card)),
+    var(--card) 65%);
+  border: 1px solid color-mix(in srgb, var(--accent) 28%, var(--border));
+  transition: border-color 1s ease, background 1s ease;
 }
 .profile-line {
   font-size: 0.95rem;
@@ -269,8 +272,8 @@ main {
   padding: 20px;
   border-radius: 14px;
   background: var(--card);
-  border: 1px solid var(--border);
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  border: 1px solid color-mix(in srgb, var(--accent) 22%, var(--border));
+  transition: transform 0.2s ease, border-color 1s ease, box-shadow 0.2s ease;
 }
 .focus-card:hover {
   transform: translateY(-3px);
@@ -324,11 +327,13 @@ h2::after {
   gap: 8px;
   padding: 18px;
   border-radius: 14px;
-  background: var(--card);
-  border: 1px solid var(--border);
+  background: linear-gradient(150deg,
+    color-mix(in srgb, var(--accent) 9%, var(--card)),
+    var(--card) 70%);
+  border: 1px solid color-mix(in srgb, var(--accent) 24%, var(--border));
   text-decoration: none;
   color: var(--text);
-  transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  transition: transform 0.2s ease, border-color 1s ease, box-shadow 0.2s ease;
 }
 .repo-card:hover {
   transform: translateY(-3px);
@@ -371,7 +376,14 @@ h2::after {
   line-height: 1.6;
   transition: background 0.2s ease;
 }
-.activity li:not(.placeholder):hover { background: var(--card); }
+.activity li:not(.placeholder) {
+  border-left: 2px solid transparent;
+  transition: background 0.2s ease, border-color 0.2s ease;
+}
+.activity li:not(.placeholder):hover {
+  background: color-mix(in srgb, var(--accent) 9%, transparent);
+  border-left-color: var(--accent);
+}
 .act-ico {
   width: 12px;
   height: 12px;

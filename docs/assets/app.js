@@ -265,9 +265,9 @@ function startFx(effect) {
 
 /* ---------------- 节日主题 ---------------- */
 const DEFAULT_THEME = {
-  key: "default", name: "虚无漫游", accent: "#8b7cf6", effect: "star",
-  tagline: "于虚无之中，用 AI 构建星图",
-  detail: "寻常日子里，星图依然缓缓展开——把每个想法交给 AI，看它在虚空中亮起。",
+  key: "default", name: "Void Wanderer", accent: "#8b7cf6", effect: "star",
+  tagline: "Building star maps out of the void with AI",
+  detail: "On ordinary days the star map keeps unfolding — hand each idea to AI and watch it light up in the dark.",
 };
 /* 节日 → 动态氛围效果分类（与 README 装饰图案同一套） */
 const EFFECT_BY_KEY = {
@@ -276,18 +276,19 @@ const EFFECT_BY_KEY = {
   laodong: "ember", wansheng: "ember", kuannian: "firework", yuandan: "firework",
   guoqing: "firework", zhongqiu: "moon", ertong: "bubble", shengdan: "snow",
 };
+const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 /* 拉取 festival.json 失败时的公历节日兜底（农历兜底由 Actions 生成的 JSON 负责） */
 const SOLAR_FALLBACK = {
-  "1-1":   { name: "元旦", tagline: "一元复始，旭日初升", detail: "旧页翻过，新篇开启。愿今年所有的努力，都是明年的惊喜。", accent: "#4cc9f0", effect: "firework" },
-  "2-14":  { name: "情人节", tagline: "代码与浪漫皆不可辜负", detail: "爱与被爱都是幸运。今天，把浪漫也分给代码一半。", accent: "#ff70a6", effect: "petal" },
-  "5-1":   { name: "劳动节", tagline: "劳动最光荣，摸鱼最快乐", detail: "所有了不起的作品，都始于一次次不起眼的劳动。今天也请理直气壮地休息。", accent: "#f77f00", effect: "ember" },
-  "6-1":   { name: "儿童节", tagline: "永远好奇，永远年轻", detail: "童心未泯是件值得骄傲的事。愿我们永远好奇，永远热泪盈眶。", accent: "#ff6b9d", effect: "bubble" },
-  "10-1":  { name: "国庆节", tagline: "山河远阔，国泰民安", detail: "与国同庆，与月同辉。愿山河无恙，家国梦圆。", accent: "#e63946", effect: "firework" },
-  "10-31": { name: "万圣夜", tagline: "不给糖，就捣蛋", detail: "南瓜灯已经点亮，今晚允许一切古怪又可爱的存在出没。", accent: "#ff7518", effect: "ember" },
-  "12-24": { name: "圣诞", tagline: "Merry Christmas · 平安喜乐", detail: "铃儿响叮当，长袜里藏着惊喜。愿平安与快乐与你同在。", accent: "#c1121f", effect: "snow" },
-  "12-25": { name: "圣诞", tagline: "Merry Christmas · 平安喜乐", detail: "铃儿响叮当，长袜里藏着惊喜。愿平安与快乐与你同在。", accent: "#c1121f", effect: "snow" },
-  "12-26": { name: "圣诞", tagline: "Merry Christmas · 平安喜乐", detail: "铃儿响叮当，长袜里藏着惊喜。愿平安与快乐与你同在。", accent: "#c1121f", effect: "snow" },
-  "12-31": { name: "跨年夜", tagline: "旧岁将尽，万象更新", detail: "今夜零点的钟声，是旧年的谢幕，也是新年的序章。", accent: "#ffd166", effect: "firework" },
+  "1-1":   { key: "yuandan", name: "New Year's Day", tagline: "First dawn, first page", detail: "The old page turns, a new chapter opens. May this year's effort become next year's surprise.", accent: "#4cc9f0", effect: "firework" },
+  "2-14":  { key: "qingren", name: "Valentine's Day", tagline: "Code and romance both deserve devotion", detail: "To love and be loved is a kind of luck. Share a little romance with your code today.", accent: "#ff70a6", effect: "petal" },
+  "5-1":   { key: "laodong", name: "Labor Day", tagline: "Hard work shines, rest feels best", detail: "Every great piece of work begins with unglamorous effort. Take a well-earned rest today.", accent: "#f77f00", effect: "ember" },
+  "6-1":   { key: "ertong", name: "Children's Day", tagline: "Stay curious, stay young", detail: "Keeping a child's heart is something to be proud of. May we always stay curious.", accent: "#ff6b9d", effect: "bubble" },
+  "10-1":  { key: "guoqing", name: "National Day", tagline: "Vast land, peaceful nation", detail: "Celebrating with the nation, shining with the moon. May all be well.", accent: "#e63946", effect: "firework" },
+  "10-31": { key: "wansheng", name: "Halloween", tagline: "Trick or treat", detail: "The jack-o'-lanterns are lit — tonight everything odd and adorable is allowed out.", accent: "#ff7518", effect: "ember" },
+  "12-24": { key: "shengdan", name: "Christmas", tagline: "Merry Christmas · peace and joy", detail: "Jingle bells and surprises in stockings. May peace and joy be with you.", accent: "#c1121f", effect: "snow" },
+  "12-25": { key: "shengdan", name: "Christmas", tagline: "Merry Christmas · peace and joy", detail: "Jingle bells and surprises in stockings. May peace and joy be with you.", accent: "#c1121f", effect: "snow" },
+  "12-26": { key: "shengdan", name: "Christmas", tagline: "Merry Christmas · peace and joy", detail: "Jingle bells and surprises in stockings. May peace and joy be with you.", accent: "#c1121f", effect: "snow" },
+  "12-31": { key: "kuannian", name: "New Year's Eve", tagline: "The old year closes, all things renew", detail: "Tonight's midnight bell is the finale of one year and the prelude of the next.", accent: "#ffd166", effect: "firework" },
 };
 
 function applyTheme(t) {
@@ -299,7 +300,7 @@ function applyTheme(t) {
   $("f-detail").textContent = t.detail || "";
   const next = $("f-next");
   if (t.next && t.next.name && t.next.in_days != null) {
-    next.textContent = `距离${t.next.name}还有 ${t.next.in_days} 天`;
+    next.textContent = `Next · ${t.next.name} in ${t.next.in_days}d`;
     next.hidden = false;
   } else {
     next.hidden = true;
@@ -335,7 +336,7 @@ async function loadTheme() {
   const now = new Date();
   const fallback = SOLAR_FALLBACK[`${now.getMonth() + 1}-${now.getDate()}`] || DEFAULT_THEME;
   const t = fallback === DEFAULT_THEME ? { ...DEFAULT_THEME } : { ...fallback };
-  t.date_label = `${now.getMonth() + 1}月${now.getDate()}日`;
+  t.date_label = `${MONTHS_EN[now.getMonth()]} ${now.getDate()}`;
   if (fallback !== DEFAULT_THEME) t.next = nextSolar(now);
   applyTheme(t);
 }
@@ -351,16 +352,29 @@ function repoCard(x) {
   const lang = x.language
     ? `<span class="meta-item"><i class="dot" style="background:${LANG_COLORS[x.language] || "#9b9ab0"}"></i>${esc(x.language)}</span>`
     : "";
-  const stars = x.stargazers_count
-    ? `<span class="meta-item">★ ${x.stargazers_count}</span>` : "";
-  const updated = new Date(x.pushed_at).toLocaleDateString("zh-CN",
-    { month: "2-digit", day: "2-digit", timeZone: "Asia/Shanghai" });
-  const desc = x.description ? esc(x.description) : "暂无描述";
+  const starCount = x.stars ?? x.stargazers_count ?? 0;
+  const stars = starCount ? `<span class="meta-item">★ ${starCount}</span>` : "";
+  const updated = new Date(x.pushed_at).toLocaleDateString("en-US",
+    { month: "short", day: "2-digit", timeZone: "Asia/Shanghai" });
+  const desc = x.description ? esc(x.description) : "No description";
   return `<a class="repo-card" href="${x.html_url}" target="_blank" rel="noopener">
     <span class="repo-name">${esc(x.name)} ↗</span>
     <span class="repo-desc">${desc}</span>
-    <span class="repo-meta">${lang}${stars}<span class="meta-item">更新于 ${updated}</span></span>
+    <span class="repo-meta">${lang}${stars}<span class="meta-item">Updated ${updated}</span></span>
   </a>`;
+}
+
+let hasSnapshot = false;
+
+function renderRepos(list) {
+  const el = $("repo-grid");
+  const stars = list.reduce((sum, x) => sum + (x.stars ?? x.stargazers_count ?? 0), 0);
+  const starsEl = $("stat-stars");
+  if (starsEl) starsEl.textContent = stars;
+  const shown = list.slice(0, 6);
+  el.innerHTML = shown.length
+    ? shown.map(repoCard).join("")
+    : '<div class="placeholder">No public repositories yet</div>';
 }
 
 async function loadRepos() {
@@ -369,29 +383,34 @@ async function loadRepos() {
     const r = await fetch(`https://api.github.com/users/${OWNER}/repos?sort=pushed&per_page=100`);
     if (!r.ok) throw new Error(r.status);
     const all = (await r.json()).filter((x) => x.name !== OWNER);
-    const stars = all.reduce((sum, x) => sum + (x.stargazers_count || 0), 0);
-    const starsEl = $("stat-stars");
-    if (starsEl) starsEl.textContent = stars;
-    const list = all.slice(0, 6);
-    el.innerHTML = list.length
-      ? list.map(repoCard).join("")
-      : '<div class="placeholder">暂无公开仓库</div>';
+    renderRepos(all);
+    hasSnapshot = true;
   } catch (_) {
-    el.innerHTML = '<div class="placeholder">GitHub API 暂时不可用，稍后再来看看 ✦</div>';
+    if (!hasSnapshot) {
+      el.innerHTML = '<div class="placeholder">GitHub API is unreachable right now — check back soon ✦</div>';
+    }
   }
 }
 
 /* ---------------- PROFILE 统计 ---------------- */
+function renderProfile(p) {
+  $("stat-repos").textContent = p.public_repos ?? "—";
+  $("stat-followers").textContent = p.followers ?? "—";
+  $("stat-since").textContent = p.since ?? "—";
+}
+
 async function loadProfile() {
   try {
     const r = await fetch(`https://api.github.com/users/${OWNER}`);
     if (!r.ok) throw new Error(r.status);
     const u = await r.json();
-    $("stat-repos").textContent = u.public_repos ?? "—";
-    $("stat-followers").textContent = u.followers ?? "—";
-    $("stat-since").textContent = u.created_at ? new Date(u.created_at).getFullYear() : "—";
+    renderProfile({
+      public_repos: u.public_repos,
+      followers: u.followers,
+      since: u.created_at ? new Date(u.created_at).getFullYear() : "—",
+    });
   } catch (_) {
-    /* 保留占位符 — */
+    /* 保留占位符 —（或已有快照） */
   }
 }
 
@@ -413,11 +432,38 @@ const EVENT_TEXT = {
   PublicEvent: () => "open-sourced",
 };
 
-function activityItem(e) {
-  const date = new Date(e.created_at).toLocaleDateString("zh-CN",
-    { month: "2-digit", day: "2-digit", timeZone: "Asia/Shanghai" });
-  return `<li><span class="act-date">${date}</span>${sparkSvg("act-ico")}${EVENT_TEXT[e.type](e)}
-    <a href="https://github.com/${e.repo.name}" target="_blank" rel="noopener">${esc(e.repo.name.split("/")[1])}</a></li>`;
+/* 把 "12-25" 或 "12/25" 统一显示成 "Dec 25" */
+function niceDate(md) {
+  const [m, d] = String(md).replace("/", "-").split("-").map(Number);
+  if (!m || !d) return md;
+  return `${MONTHS_EN[m - 1]} ${String(d).padStart(2, "0")}`;
+}
+
+function eventRow(e) {
+  const date = new Date(e.created_at).toLocaleDateString("en-US",
+    { month: "2-digit", day: "2-digit", timeZone: "Asia/Shanghai" }).replace("/", "-");
+  return {
+    date,
+    verb: EVENT_TEXT[e.type](e),
+    repo: e.repo.name.split("/")[1],
+    repo_url: `https://github.com/${e.repo.name}`,
+  };
+}
+
+function activityRow(a) {
+  return `<li><span class="act-date">${niceDate(a.date)}</span>${sparkSvg("act-ico")}${esc(a.verb)}
+    <a href="${a.repo_url}" target="_blank" rel="noopener">${esc(a.repo)}</a></li>`;
+}
+
+let hasActivity = false;
+
+function renderActivity(rows) {
+  const el = $("activity-list");
+  const shown = rows.slice(0, 8);
+  el.innerHTML = shown.length
+    ? shown.map(activityRow).join("")
+    : '<li class="placeholder">No public activity yet</li>';
+  hasActivity = shown.length > 0;
 }
 
 async function loadActivity() {
@@ -425,16 +471,30 @@ async function loadActivity() {
   try {
     const r = await fetch(`https://api.github.com/users/${OWNER}/events/public?per_page=40`);
     if (!r.ok) throw new Error(r.status);
-    const list = (await r.json()).filter((e) => EVENT_TEXT[e.type]).slice(0, 8);
-    el.innerHTML = list.length
-      ? list.map(activityItem).join("")
-      : '<li class="placeholder">最近没有公开动态</li>';
+    const rows = (await r.json()).filter((e) => EVENT_TEXT[e.type]).map(eventRow);
+    renderActivity(rows);
   } catch (_) {
-    el.innerHTML = '<li class="placeholder">GitHub API 暂时不可用，稍后再来看看 ✦</li>';
+    if (!hasActivity) {
+      el.innerHTML = '<li class="placeholder">GitHub API is unreachable right now — check back soon ✦</li>';
+    }
   }
 }
 
-loadTheme();
-loadProfile();
-loadRepos();
-loadActivity();
+/* 先用 Actions 生成的 github.json 快照渲染，再用实时 API 覆盖 */
+async function initData() {
+  loadTheme();
+  try {
+    const r = await fetch("github.json", { cache: "no-store" });
+    if (r.ok) {
+      const snap = await r.json();
+      if (snap.profile) renderProfile(snap.profile);
+      if (Array.isArray(snap.repos) && snap.repos.length) { renderRepos(snap.repos); hasSnapshot = true; }
+      if (Array.isArray(snap.activity) && snap.activity.length) renderActivity(snap.activity);
+    }
+  } catch (_) { /* 无快照时直接走实时 API */ }
+  loadProfile();
+  loadRepos();
+  loadActivity();
+}
+
+initData();

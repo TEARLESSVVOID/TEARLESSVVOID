@@ -1,0 +1,137 @@
+{
+  "updated_at": "2026-12-25 19:33 UTC+8",
+  "profile": {
+    "public_repos": 12,
+    "followers": 2,
+    "following": 1,
+    "since": 2024
+  },
+  "repos": [
+    {
+      "name": "grzyClothTool",
+      "html_url": "https://github.com/TEARLESSVVOID/grzyClothTool",
+      "description": "Chinese localized version",
+      "language": "C#",
+      "stars": 1,
+      "pushed_at": "2026-12-25T07:07:27Z"
+    },
+    {
+      "name": "wk_wars2x",
+      "html_url": "https://github.com/TEARLESSVVOID/wk_wars2x",
+      "description": "Wraith ARS 2X",
+      "language": "Lua",
+      "stars": 0,
+      "pushed_at": "2026-12-23T04:50:56Z"
+    },
+    {
+      "name": "txAdmin",
+      "html_url": "https://github.com/TEARLESSVVOID/txAdmin",
+      "description": "Provide support for the Chinese version",
+      "language": "TypeScript",
+      "stars": 1,
+      "pushed_at": "2026-12-07T09:04:32Z"
+    },
+    {
+      "name": "fivepd_v2",
+      "html_url": "https://github.com/TEARLESSVVOID/fivepd_v2",
+      "description": "",
+      "language": "",
+      "stars": 0,
+      "pushed_at": "2026-10-26T15:55:16Z"
+    },
+    {
+      "name": "FiveM-velvet_keys",
+      "html_url": "https://github.com/TEARLESSVVOID/FiveM-velvet_keys",
+      "description": "",
+      "language": "Lua",
+      "stars": 0,
+      "pushed_at": "2026-10-03T04:43:24Z"
+    },
+    {
+      "name": "FiveM-background_radio_chatter",
+      "html_url": "https://github.com/TEARLESSVVOID/FiveM-background_radio_chatter",
+      "description": "",
+      "language": "Lua",
+      "stars": 0,
+      "pushed_at": "2026-10-02T12:59:09Z"
+    },
+    {
+      "name": "FiveM-Disable-the-idle-Afk-cam",
+      "html_url": "https://github.com/TEARLESSVVOID/FiveM-Disable-the-idle-Afk-cam",
+      "description": "",
+      "language": "Lua",
+      "stars": 1,
+      "pushed_at": "2026-08-09T04:58:32Z"
+    },
+    {
+      "name": "nad_rockstar",
+      "html_url": "https://github.com/TEARLESSVVOID/nad_rockstar",
+      "description": "Rockstar Editor (w/ Logs & UI): https://forum.cfx.re/t/release-free-rockstar-editor-w-logs-ui/4767335",
+      "language": "Lua",
+      "stars": 1,
+      "pushed_at": "2026-08-09T04:39:54Z"
+    },
+    {
+      "name": "OpenPCL",
+      "html_url": "https://github.com/TEARLESSVVOID/OpenPCL",
+      "description": "OpenPCL: open-source Plain Craft Launcher 2 maintenance branch",
+      "language": "",
+      "stars": 0,
+      "pushed_at": "2026-07-26T05:51:20Z"
+    },
+    {
+      "name": "CodeWalker-CN",
+      "html_url": "https://github.com/TEARLESSVVOID/CodeWalker-CN",
+      "description": "",
+      "language": "",
+      "stars": 0,
+      "pushed_at": "2025-04-11T04:16:44Z"
+    },
+    {
+      "name": "galaxy-bak",
+      "html_url": "https://github.com/TEARLESSVVOID/galaxy-bak",
+      "description": "The largest Open-Source UI Library! Community-made and free to use. Made with either CSS or Tailwind.",
+      "language": "",
+      "stars": 0,
+      "pushed_at": "2024-09-02T14:32:05Z"
+    }
+  ],
+  "activity": [
+    {
+      "date": "12-25",
+      "verb": "starred",
+      "repo": "grzyClothTool",
+      "repo_url": "https://github.com/grzybeek/grzyClothTool"
+    },
+    {
+      "date": "12-25",
+      "verb": "pushed 1 commit to",
+      "repo": "grzyClothTool",
+      "repo_url": "https://github.com/TEARLESSVVOID/grzyClothTool"
+    },
+    {
+      "date": "12-25",
+      "verb": "opened a pull request on",
+      "repo": "grzyClothTool",
+      "repo_url": "https://github.com/grzybeek/grzyClothTool"
+    },
+    {
+      "date": "12-22",
+      "verb": "forked",
+      "repo": "CodeWalker",
+      "repo_url": "https://github.com/dexyfex/CodeWalker"
+    },
+    {
+      "date": "12-09",
+      "verb": "starred",
+      "repo": "vMenu",
+      "repo_url": "https://github.com/TomGrobbe/vMenu"
+    },
+    {
+      "date": "12-07",
+      "verb": "published a release of",
+      "repo": "txAdmin",
+      "repo_url": "https://github.com/TEARLESSVVOID/txAdmin"
+    }
+  ]
+}
