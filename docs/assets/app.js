@@ -1,7 +1,7 @@
-/* TEARLESSVVOID · 虚无漫游 —— 星空背景 + 节日主题 + GitHub 动态渲染 */
+/* TEARLESSVVOID · Void Wanderer — starfield, festival themes, GitHub activity */
 const OWNER = "TEARLESSVVOID";
 
-/* 刷新后始终回到页面顶部：关闭浏览器滚动位置恢复 + 立即置顶 */
+/* Always return to the top on refresh: disable scroll restoration and jump immediately */
 if ("scrollRestoration" in history) history.scrollRestoration = "manual";
 const jumpTop = () => {
   document.documentElement.style.scrollBehavior = "auto";
@@ -19,7 +19,7 @@ const SPARK_PATH = "M12 2l2.2 7.8L22 12l-7.8 2.2L12 22l-2.2-7.8L2 12l7.8-2.2z";
 const sparkSvg = (cls) =>
   `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${SPARK_PATH}"/></svg>`;
 
-/* ---------------- 星空 ---------------- */
+/* ---------------- Starfield ---------------- */
 (function starfield() {
   const canvas = $("stars");
   const ctx = canvas.getContext("2d");
@@ -57,7 +57,7 @@ const sparkSvg = (cls) =>
   requestAnimationFrame(draw);
 })();
 
-/* ---------------- 节日氛围粒子（不同节日不同效果） ---------------- */
+/* ---------------- Festival ambient particles (one effect per festival) ---------------- */
 const fxCanvas = $("fx");
 const fxCtx = fxCanvas.getContext("2d");
 let fxKind = null, fxRaf = 0, fxParts = [], fxBursts = [], fxT = 0, fxNextBurst = 20;
@@ -263,13 +263,13 @@ function startFx(effect) {
   fxRaf = requestAnimationFrame(fxStep);
 }
 
-/* ---------------- 节日主题 ---------------- */
+/* ---------------- Festival theme ---------------- */
 const DEFAULT_THEME = {
   key: "default", name: "Void Wanderer", accent: "#8b7cf6", effect: "star",
   tagline: "Building star maps out of the void with AI",
   detail: "On ordinary days the star map keeps unfolding — hand each idea to AI and watch it light up in the dark.",
 };
-/* 节日 → 动态氛围效果分类（与 README 装饰图案同一套） */
+/* Festival -> ambient effect (same set as the README motif SVGs) */
 const EFFECT_BY_KEY = {
   default: "star", chunjie: "lantern", chuxi: "lantern", yuanxiao: "lantern",
   qingren: "petal", qixi: "petal", qingming: "leaf", duanwu: "leaf", chongyang: "leaf",
@@ -277,7 +277,7 @@ const EFFECT_BY_KEY = {
   guoqing: "firework", zhongqiu: "moon", ertong: "bubble", shengdan: "snow",
 };
 const MONTHS_EN = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-/* 拉取 festival.json 失败时的公历节日兜底（农历兜底由 Actions 生成的 JSON 负责） */
+/* Solar-calendar fallback when festival.json cannot be fetched (lunar dates come from the JSON built by Actions) */
 const SOLAR_FALLBACK = {
   "1-1":   { key: "yuandan", name: "New Year's Day", tagline: "First dawn, first page", detail: "The old page turns, a new chapter opens. May this year's effort become next year's surprise.", accent: "#4cc9f0", effect: "firework" },
   "2-14":  { key: "qingren", name: "Valentine's Day", tagline: "Code and romance both deserve devotion", detail: "To love and be loved is a kind of luck. Share a little romance with your code today.", accent: "#ff70a6", effect: "petal" },
@@ -300,7 +300,8 @@ function applyTheme(t) {
   $("f-detail").textContent = t.detail || "";
   const next = $("f-next");
   if (t.next && t.next.name && t.next.in_days != null) {
-    next.textContent = `Next · ${t.next.name} in ${t.next.in_days}d`;
+    const n = t.next.in_days;
+    next.textContent = `Next: ${t.next.name} in ${n} day${n === 1 ? "" : "s"}`;
     next.hidden = false;
   } else {
     next.hidden = true;
@@ -313,7 +314,7 @@ function daysUntil(y, m, d, today) {
     (new Date(y, m - 1, d) - new Date(today.getFullYear(), today.getMonth(), today.getDate())) / 86400000);
 }
 
-/* 兜底模式的下一个公历节日 */
+/* Next solar festival in fallback mode */
 function nextSolar(today) {
   const entries = Object.entries(SOLAR_FALLBACK)
     .map(([k, v]) => { const [m, d] = k.split("-").map(Number); return { m, d, name: v.name }; })
@@ -332,7 +333,7 @@ async function loadTheme() {
   try {
     const r = await fetch("festival.json", { cache: "no-store" });
     if (r.ok) { applyTheme(await r.json()); return; }
-  } catch (_) { /* 本地预览或尚未生成时走兜底 */ }
+  } catch (_) { /* local preview or not generated yet: use fallback */ }
   const now = new Date();
   const fallback = SOLAR_FALLBACK[`${now.getMonth() + 1}-${now.getDate()}`] || DEFAULT_THEME;
   const t = fallback === DEFAULT_THEME ? { ...DEFAULT_THEME } : { ...fallback };
@@ -341,7 +342,7 @@ async function loadTheme() {
   applyTheme(t);
 }
 
-/* ---------------- 最近仓库 ---------------- */
+/* ---------------- Recently updated repositories ---------------- */
 const LANG_COLORS = {
   Lua: "#000080", Python: "#3572A5", JavaScript: "#f1e05a", TypeScript: "#3178c6",
   HTML: "#e34c26", CSS: "#563d7c", C: "#555555", "C#": "#178600", "C++": "#f34b7d",
@@ -392,7 +393,7 @@ async function loadRepos() {
   }
 }
 
-/* ---------------- PROFILE 统计 ---------------- */
+/* ---------------- PROFILE stats ---------------- */
 function renderProfile(p) {
   $("stat-repos").textContent = p.public_repos ?? "—";
   $("stat-followers").textContent = p.followers ?? "—";
@@ -410,11 +411,11 @@ async function loadProfile() {
       since: u.created_at ? new Date(u.created_at).getFullYear() : "—",
     });
   } catch (_) {
-    /* 保留占位符 —（或已有快照） */
+    /* keep placeholder dash (or the snapshot already rendered) */
   }
 }
 
-/* ---------------- 最近动态 ---------------- */
+/* ---------------- Recent activity ---------------- */
 const EVENT_TEXT = {
   PushEvent: (e) => {
     const n = e.payload?.size || 1;
@@ -432,7 +433,7 @@ const EVENT_TEXT = {
   PublicEvent: () => "open-sourced",
 };
 
-/* 把 "12-25" 或 "12/25" 统一显示成 "Dec 25" */
+/* Normalize "12-25" or "12/25" into "Dec 25" */
 function niceDate(md) {
   const [m, d] = String(md).replace("/", "-").split("-").map(Number);
   if (!m || !d) return md;
@@ -480,7 +481,7 @@ async function loadActivity() {
   }
 }
 
-/* 先用 Actions 生成的 github.json 快照渲染，再用实时 API 覆盖 */
+/* Render from the github.json snapshot built by Actions first, then refresh from the live API */
 async function initData() {
   loadTheme();
   try {
@@ -491,7 +492,7 @@ async function initData() {
       if (Array.isArray(snap.repos) && snap.repos.length) { renderRepos(snap.repos); hasSnapshot = true; }
       if (Array.isArray(snap.activity) && snap.activity.length) renderActivity(snap.activity);
     }
-  } catch (_) { /* 无快照时直接走实时 API */ }
+  } catch (_) { /* no snapshot: go straight to the live API */ }
   loadProfile();
   loadRepos();
   loadActivity();

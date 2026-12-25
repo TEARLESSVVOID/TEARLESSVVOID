@@ -1,9 +1,9 @@
-name: Profile 自动更新
+name: Profile Auto Update
 
 on:
   schedule:
-    - cron: '10 16 * * *' # 每天北京时间 00:10 执行
-  workflow_dispatch: # 支持手动触发
+    - cron: '10 16 * * *' # daily at 00:10 Beijing time
+  workflow_dispatch: # manual trigger
   push:
     branches: [main]
 
@@ -37,4 +37,4 @@ jobs:
       - name: Commit changes
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
-          commit_message: '🎉 自动更新：节日主题 / 最近仓库 / 最近动态'
+          commit_message: 'chore: auto-update festival theme / recent repos / recent activity'

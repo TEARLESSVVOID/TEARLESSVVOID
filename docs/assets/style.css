@@ -1,4 +1,4 @@
-/* TEARLESSVVOID · 虚无漫游 —— --accent 由 theme.css（节日引擎生成）在首帧前注入 */
+/* TEARLESSVVOID · Void Wanderer — --accent is injected by theme.css (festival engine) before first paint */
 :root {
   color-scheme: dark;
   --accent: #8b7cf6;
@@ -14,7 +14,7 @@
 html {
   scroll-behavior: smooth;
   background: #07060f;
-  /* 隐藏滚动条（仍可滚动） */
+  /* Hide scrollbars while keeping scrolling enabled */
   scrollbar-width: none;
   -ms-overflow-style: none;
 }
@@ -46,7 +46,7 @@ body {
   z-index: -2;
 }
 
-/* 节日粒子动效层（在内容之下、星图之上） */
+/* Festival particle layer (above the starfield, below the content) */
 #fx {
   position: fixed;
   inset: 0;
