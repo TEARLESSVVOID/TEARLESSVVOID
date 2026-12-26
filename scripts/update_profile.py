@@ -252,7 +252,11 @@ def build_snapshot() -> tuple[dict, bool]:
         return prev, False
 
     repos = [_norm_repo(r) for r in repos_raw if r["name"] != OWNER][:12]
-    activity = [a for a in (_norm_activity(e) for e in events_raw) if a][:10]
+    # The events feed is not guaranteed newest-first: sort by time and drop the
+    # profile repo itself so its auto-update pushes never flood the activity list.
+    events = sorted((e for e in events_raw if e.get("repo", {}).get("name") != f"{OWNER}/{OWNER}"),
+                    key=lambda e: e.get("created_at", ""), reverse=True)
+    activity = [a for a in (_norm_activity(e) for e in events) if a][:10]
     profile = {
         "public_repos": user.get("public_repos", 0),
         "followers": user.get("followers", 0),
