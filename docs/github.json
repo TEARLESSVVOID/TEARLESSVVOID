@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-26 17:04 UTC+8",
+  "updated_at": "2026-12-26 17:05 UTC+8",
   "profile": {
     "public_repos": 16,
     "followers": 2,
@@ -10,10 +10,10 @@
     {
       "name": "FiveM-T3-Notice",
       "html_url": "https://github.com/TEARLESSVVOID/FiveM-T3-Notice",
-      "description": "",
+      "description": "A lightweight, standalone notification resource for FiveM. No framework required — drop it in, start it, and call it from any script.",
       "language": "CSS",
       "stars": 0,
-      "pushed_at": "2026-12-26T08:49:03Z"
+      "pushed_at": "2026-12-26T09:04:21Z"
     },
     {
       "name": "grzyClothTool",
