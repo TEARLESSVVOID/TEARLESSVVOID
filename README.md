@@ -32,7 +32,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/TEARLESSVVOID/FiveM-T3-Notice"><img width="410" src="assets/cards/repo-01-ba42ba61.svg" alt="FiveM-T3-Notice" /></a>&nbsp; <a href="https://github.com/TEARLESSVVOID/grzyClothTool"><img width="410" src="assets/cards/repo-02-1b6abde1.svg" alt="grzyClothTool" /></a><br>
+  <a href="https://github.com/TEARLESSVVOID/FiveM-T3-Notice"><img width="410" src="assets/cards/repo-01-d911b383.svg" alt="FiveM-T3-Notice" /></a>&nbsp; <a href="https://github.com/TEARLESSVVOID/grzyClothTool"><img width="410" src="assets/cards/repo-02-1b6abde1.svg" alt="grzyClothTool" /></a><br>
   <a href="https://github.com/TEARLESSVVOID/FiveM-T3-Cad"><img width="410" src="assets/cards/repo-03-4afb77fd.svg" alt="FiveM-T3-Cad" /></a>&nbsp; <a href="https://github.com/TEARLESSVVOID/FiveM-Better-steering"><img width="410" src="assets/cards/repo-04-17aa16c5.svg" alt="FiveM-Better-steering" /></a><br>
   <a href="https://github.com/TEARLESSVVOID/CodeWalker-CN"><img width="410" src="assets/cards/repo-05-be550654.svg" alt="CodeWalker-CN" /></a>&nbsp; <a href="https://github.com/TEARLESSVVOID/wk_wars2x"><img width="410" src="assets/cards/repo-06-04e79006.svg" alt="wk_wars2x" /></a>
 </p>
@@ -44,14 +44,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/AvarianKnight/pma-voice"><img width="100%" src="assets/cards/act-01-20d57588.svg" alt="Dec 25 21:52 forked pma-voice" /></a><br>
-  <a href="https://github.com/TEARLESSVVOID/FiveM-Better-steering"><img width="100%" src="assets/cards/act-02-11864c45.svg" alt="Dec 25 21:33 published a release of FiveM-Better-steering" /></a><br>
-  <a href="https://github.com/heydamir/unslop"><img width="100%" src="assets/cards/act-03-fb08e7ab.svg" alt="Dec 25 20:57 forked unslop" /></a><br>
-  <a href="https://github.com/heydamir/unslop"><img width="100%" src="assets/cards/act-04-dc722d47.svg" alt="Dec 25 20:56 starred unslop" /></a><br>
-  <a href="https://github.com/TEARLESSVVOID/CodeWalker-CN"><img width="100%" src="assets/cards/act-05-17971362.svg" alt="Dec 25 20:50 published a release of CodeWalker-CN" /></a><br>
-  <a href="https://github.com/grzybeek/grzyClothTool"><img width="100%" src="assets/cards/act-06-7855283b.svg" alt="Dec 25 18:10 starred grzyClothTool" /></a><br>
-  <a href="https://github.com/grzybeek/grzyClothTool"><img width="100%" src="assets/cards/act-07-3aed1dc5.svg" alt="Dec 25 15:19 opened a pull request on grzyClothTool" /></a><br>
-  <a href="https://github.com/TEARLESSVVOID/grzyClothTool"><img width="100%" src="assets/cards/act-08-359c5351.svg" alt="Dec 25 15:07 pushed 1 commit to grzyClothTool" /></a>
+  <a href="https://github.com/TEARLESSVVOID/FiveM-T3-Notice"><img width="100%" src="assets/cards/act-01-315c9efd.svg" alt="Dec 26 16:49 published a release of FiveM-T3-Notice" /></a><br>
+  <a href="https://github.com/AvarianKnight/pma-voice"><img width="100%" src="assets/cards/act-02-20d57588.svg" alt="Dec 25 21:52 forked pma-voice" /></a><br>
+  <a href="https://github.com/TEARLESSVVOID/FiveM-Better-steering"><img width="100%" src="assets/cards/act-03-11864c45.svg" alt="Dec 25 21:33 published a release of FiveM-Better-steering" /></a><br>
+  <a href="https://github.com/heydamir/unslop"><img width="100%" src="assets/cards/act-04-fb08e7ab.svg" alt="Dec 25 20:57 forked unslop" /></a><br>
+  <a href="https://github.com/heydamir/unslop"><img width="100%" src="assets/cards/act-05-dc722d47.svg" alt="Dec 25 20:56 starred unslop" /></a><br>
+  <a href="https://github.com/TEARLESSVVOID/CodeWalker-CN"><img width="100%" src="assets/cards/act-06-17971362.svg" alt="Dec 25 20:50 published a release of CodeWalker-CN" /></a><br>
+  <a href="https://github.com/grzybeek/grzyClothTool"><img width="100%" src="assets/cards/act-07-7855283b.svg" alt="Dec 25 18:10 starred grzyClothTool" /></a><br>
+  <a href="https://github.com/grzybeek/grzyClothTool"><img width="100%" src="assets/cards/act-08-3aed1dc5.svg" alt="Dec 25 15:19 opened a pull request on grzyClothTool" /></a>
 </p>
 <!-- ACTIVITY:END -->
 
