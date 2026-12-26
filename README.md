@@ -44,14 +44,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/TEARLESSVVOID/TEARLESSVVOID"><img width="100%" src="assets/cards/act-01-f034ccb2.svg" alt="Dec 25 18:28 pushed 1 commit to TEARLESSVVOID" /></a><br>
-  <a href="https://github.com/TEARLESSVVOID/TEARLESSVVOID"><img width="100%" src="assets/cards/act-02-3db646c4.svg" alt="Dec 25 21:40 pushed 1 commit to TEARLESSVVOID" /></a><br>
-  <a href="https://github.com/TEARLESSVVOID/TEARLESSVVOID"><img width="100%" src="assets/cards/act-03-d9a0cc4b.svg" alt="Dec 25 20:13 pushed 1 commit to TEARLESSVVOID" /></a><br>
-  <a href="https://github.com/TEARLESSVVOID/TEARLESSVVOID"><img width="100%" src="assets/cards/act-04-8e21db56.svg" alt="Dec 25 18:27 pushed 1 commit to TEARLESSVVOID" /></a><br>
-  <a href="https://github.com/TEARLESSVVOID/grzyClothTool"><img width="100%" src="assets/cards/act-05-359c5351.svg" alt="Dec 25 15:07 pushed 1 commit to grzyClothTool" /></a><br>
-  <a href="https://github.com/TEARLESSVVOID/TEARLESSVVOID"><img width="100%" src="assets/cards/act-06-5a91a4a6.svg" alt="Dec 25 17:46 pushed 1 commit to TEARLESSVVOID" /></a><br>
-  <a href="https://github.com/TEARLESSVVOID/TEARLESSVVOID"><img width="100%" src="assets/cards/act-07-e283f632.svg" alt="Dec 25 20:44 pushed 1 commit to TEARLESSVVOID" /></a><br>
-  <a href="https://github.com/TEARLESSVVOID/TEARLESSVVOID"><img width="100%" src="assets/cards/act-08-d66e94b6.svg" alt="Dec 25 20:05 pushed 1 commit to TEARLESSVVOID" /></a>
+  <a href="https://github.com/AvarianKnight/pma-voice"><img width="100%" src="assets/cards/act-01-20d57588.svg" alt="Dec 25 21:52 forked pma-voice" /></a><br>
+  <a href="https://github.com/TEARLESSVVOID/FiveM-Better-steering"><img width="100%" src="assets/cards/act-02-11864c45.svg" alt="Dec 25 21:33 published a release of FiveM-Better-steering" /></a><br>
+  <a href="https://github.com/heydamir/unslop"><img width="100%" src="assets/cards/act-03-fb08e7ab.svg" alt="Dec 25 20:57 forked unslop" /></a><br>
+  <a href="https://github.com/heydamir/unslop"><img width="100%" src="assets/cards/act-04-dc722d47.svg" alt="Dec 25 20:56 starred unslop" /></a><br>
+  <a href="https://github.com/TEARLESSVVOID/CodeWalker-CN"><img width="100%" src="assets/cards/act-05-17971362.svg" alt="Dec 25 20:50 published a release of CodeWalker-CN" /></a><br>
+  <a href="https://github.com/grzybeek/grzyClothTool"><img width="100%" src="assets/cards/act-06-7855283b.svg" alt="Dec 25 18:10 starred grzyClothTool" /></a><br>
+  <a href="https://github.com/grzybeek/grzyClothTool"><img width="100%" src="assets/cards/act-07-3aed1dc5.svg" alt="Dec 25 15:19 opened a pull request on grzyClothTool" /></a><br>
+  <a href="https://github.com/TEARLESSVVOID/grzyClothTool"><img width="100%" src="assets/cards/act-08-359c5351.svg" alt="Dec 25 15:07 pushed 1 commit to grzyClothTool" /></a>
 </p>
 <!-- ACTIVITY:END -->
 
