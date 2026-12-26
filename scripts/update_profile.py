@@ -320,8 +320,7 @@ def write_headers(key: str) -> tuple[dict, bool]:
     t = THEMES[key]
     os.makedirs(HEADERS_DIR, exist_ok=True)
     names, keep, changed = {}, set(), False
-    for slug, text in (("portal", "STELLAR PORTAL"), ("repos", "RECENTLY UPDATED"),
-                       ("activity", "RECENT ACTIVITY")):
+    for slug, text in (("portal", "STELLAR PORTAL"), ("repos", "RECENTLY UPDATED")):
         svg = _header_svg(text, t["accent"])
         fname = f"{slug}-{_hash(svg)}.svg"
         keep.add(fname)
@@ -332,13 +331,6 @@ def write_headers(key: str) -> tuple[dict, bool]:
             os.remove(os.path.join(HEADERS_DIR, f))
             changed = True
     return names, changed
-
-
-def _star_path(x: float, y: float, r: float) -> str:
-    k = r * 0.28
-    return (f"M{x} {y-r}L{x+k} {y-k}L{x+r} {y}L{x+k} {y+k}"
-            f"L{x} {y+r}L{x-k} {y+k}L{x-r} {y}L{x-k} {y-k}Z")
-
 
 
 # Real photographs (see assets/motifs) wrapped in a rounded, accent-bordered SVG banner.
@@ -448,45 +440,23 @@ def _repo_card_svg(r: dict, accent: str) -> str:
 '''
 
 
-def _activity_row_svg(a: dict, accent: str) -> str:
-    date, verb, repo = a["date"], a["verb"], a["repo"]
-    repo_x = 132 + int(len(verb) * 7.1) + 10
-    if len(repo) > 34:
-        repo = repo[:33] + "…"
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="860" height="38" viewBox="0 0 860 38" role="img" aria-label="{_esc(date + ' ' + verb + ' ' + repo)}">
-  <rect x="0.5" y="0.5" width="859" height="37" rx="9" fill="#0d1117" stroke="#ffffff" stroke-opacity="0.08"/>
-  <rect x="1" y="8" width="3" height="22" rx="1.5" fill="{accent}"/>
-  <text x="18" y="24" font-family="Consolas,Menlo,monospace" font-size="12" fill="#8b90a0">{date}</text>
-  <path d="{_star_path(116, 19, 5)}" fill="{accent}"/>
-  <text x="132" y="24" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" fill="#c9d1d9">{_esc(verb)}</text>
-  <text x="{repo_x}" y="24" font-family="Segoe UI,Helvetica,Arial,sans-serif" font-size="13" font-weight="700" fill="{accent}">{_esc(repo)}</text>
-</svg>
-'''
-
-
-def write_cards(key: str, snap: dict) -> tuple[list, list, bool]:
-    """Theme-colored repo cards + activity rows, content-hashed filenames (cache-proof)."""
+def write_cards(key: str, snap: dict) -> tuple[list, bool]:
+    """Theme-colored repo cards with content-hashed filenames (cache-proof)."""
     accent = THEMES[key]["accent"]
     os.makedirs(CARDS_DIR, exist_ok=True)
     changed, keep = False, set()
-    repo_files, act_files = [], []
+    repo_files = []
     for i, r in enumerate(snap.get("repos", [])[:6], 1):
         svg = _repo_card_svg(r, accent)
         fname = f"repo-{i:02d}-{_hash(svg)}.svg"
         repo_files.append((fname, r))
         keep.add(fname)
         changed |= _write_if_changed(os.path.join(CARDS_DIR, fname), svg)
-    for i, a in enumerate(snap.get("activity", [])[:8], 1):
-        svg = _activity_row_svg(a, accent)
-        fname = f"act-{i:02d}-{_hash(svg)}.svg"
-        act_files.append((fname, a))
-        keep.add(fname)
-        changed |= _write_if_changed(os.path.join(CARDS_DIR, fname), svg)
     for f in os.listdir(CARDS_DIR):
         if f.endswith(".svg") and f not in keep:
             os.remove(os.path.join(CARDS_DIR, f))
             changed = True
-    return repo_files, act_files, changed
+    return repo_files, changed
 
 # --------------------------------------------------------------- JSON / CSS outputs
 
@@ -563,17 +533,6 @@ def build_repos_section(headers: dict, repo_files: list) -> str:
     return header + '\n\n<p align="center">\n' + "<br>\n".join(lines) + "\n</p>"
 
 
-def build_activity_section(headers: dict, act_files: list) -> str:
-    header = _header_img(headers["activity"], "RECENT ACTIVITY")
-    if not act_files:
-        return header + ('\n\n<p align="center"><sub>No public activity recently — '
-                         'check back soon.</sub></p>')
-    rows = []
-    for fname, a in act_files:
-        alt = _esc(f'{a["date"]} {a["verb"]} {a["repo"]}')
-        rows.append(f'  <a href="{a["repo_url"]}"><img width="100%" src="assets/cards/{fname}" alt="{alt}" /></a>')
-    return header + '\n\n<p align="center">\n' + "<br>\n".join(rows) + "\n</p>"
-
 # --------------------------------------------------------------- Main
 
 
@@ -595,7 +554,7 @@ def main():
     changed |= h_changed
     motif_files, m_changed = write_motifs(key)
     changed |= m_changed
-    repo_files, act_files, c_changed = write_cards(key, snap)
+    repo_files, c_changed = write_cards(key, snap)
     changed |= c_changed
 
     with open(README_PATH, encoding="utf-8") as f:
@@ -603,7 +562,6 @@ def main():
     new_readme = replace_section(readme, "FESTIVAL", build_festival_section(key, TODAY, motif_files[effect_of(key)]))
     new_readme = replace_section(new_readme, "PORTAL", build_portal_section(key, headers))
     new_readme = replace_section(new_readme, "REPOS", build_repos_section(headers, repo_files))
-    new_readme = replace_section(new_readme, "ACTIVITY", build_activity_section(headers, act_files))
     if new_readme != readme:
         with open(README_PATH, "w", encoding="utf-8", newline="\n") as f:
             f.write(new_readme)
