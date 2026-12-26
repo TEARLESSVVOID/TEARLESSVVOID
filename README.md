@@ -32,7 +32,7 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/TEARLESSVVOID/FiveM-T3-Notice"><img width="410" src="assets/cards/repo-01-75dce1e1.svg" alt="FiveM-T3-Notice" /></a>&nbsp; <a href="https://github.com/TEARLESSVVOID/grzyClothTool"><img width="410" src="assets/cards/repo-02-1b6abde1.svg" alt="grzyClothTool" /></a><br>
+  <a href="https://github.com/TEARLESSVVOID/FiveM-T3-Notice"><img width="410" src="assets/cards/repo-01-ba42ba61.svg" alt="FiveM-T3-Notice" /></a>&nbsp; <a href="https://github.com/TEARLESSVVOID/grzyClothTool"><img width="410" src="assets/cards/repo-02-1b6abde1.svg" alt="grzyClothTool" /></a><br>
   <a href="https://github.com/TEARLESSVVOID/FiveM-T3-Cad"><img width="410" src="assets/cards/repo-03-4afb77fd.svg" alt="FiveM-T3-Cad" /></a>&nbsp; <a href="https://github.com/TEARLESSVVOID/FiveM-Better-steering"><img width="410" src="assets/cards/repo-04-17aa16c5.svg" alt="FiveM-Better-steering" /></a><br>
   <a href="https://github.com/TEARLESSVVOID/CodeWalker-CN"><img width="410" src="assets/cards/repo-05-be550654.svg" alt="CodeWalker-CN" /></a>&nbsp; <a href="https://github.com/TEARLESSVVOID/wk_wars2x"><img width="410" src="assets/cards/repo-06-04e79006.svg" alt="wk_wars2x" /></a>
 </p>
