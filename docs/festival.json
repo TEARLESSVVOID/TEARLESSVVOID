@@ -1,14 +1,14 @@
 {
-  "key": "shengdan",
-  "name": "Christmas",
-  "tagline": "Merry Christmas · peace and joy",
-  "detail": "Jingle bells and surprises in stockings. May peace and joy be with you.",
-  "date_label": "Dec 24 – 26",
-  "accent": "#c1121f",
-  "gradient": "0:c1121f,100:2a9d8f",
-  "effect": "snow",
+  "key": "default",
+  "name": "Void Wanderer",
+  "tagline": "Building star maps out of the void with AI",
+  "detail": "On ordinary days the star map keeps unfolding — hand each idea to AI and watch it light up in the dark.",
+  "date_label": "Dec 27",
+  "accent": "#8b7cf6",
+  "gradient": "0:0f0c29,50:302b63,100:24243e",
+  "effect": "star",
   "next": {
     "name": "New Year's Eve",
-    "in_days": 5
+    "in_days": 4
   }
 }
