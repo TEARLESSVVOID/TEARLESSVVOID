@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27 18:17 UTC+8",
+  "updated_at": "2026-12-27 18:18 UTC+8",
   "profile": {
     "public_repos": 18,
     "followers": 2,
@@ -11,9 +11,9 @@
       "name": "FiveM-T3-RPchat",
       "html_url": "https://github.com/TEARLESSVVOID/FiveM-T3-RPchat",
       "description": "",
-      "language": "",
+      "language": "JavaScript",
       "stars": 0,
-      "pushed_at": "2026-12-27T10:15:31Z"
+      "pushed_at": "2026-12-27T10:18:05Z"
     },
     {
       "name": "FiveM-T3-idcard",
