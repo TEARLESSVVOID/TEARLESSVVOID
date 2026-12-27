@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27 13:14 UTC+8",
+  "updated_at": "2026-12-27 13:15 UTC+8",
   "profile": {
     "public_repos": 16,
     "followers": 2,
@@ -26,7 +26,7 @@
     {
       "name": "grzyClothTool",
       "html_url": "https://github.com/TEARLESSVVOID/grzyClothTool",
-      "description": "grzyClothTool is a free tool to create and manage GTA5 addon clothing packs",
+      "description": "This repository is a fork of the original `grzyClothTool`. Some fixes were made earlier, and some language support was added.  Later, the original author moved to a commercial/closed-source direction, so I’m just leaving this fork here for those still using the old version as a reference or to continue using it.",
       "language": "C#",
       "stars": 1,
       "pushed_at": "2026-12-27T00:43:58Z"
