@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-27 18:22 UTC+8",
+  "updated_at": "2026-12-27 18:23 UTC+8",
   "profile": {
     "public_repos": 18,
     "followers": 2,
@@ -10,7 +10,7 @@
     {
       "name": "FiveM-T3-RPchat",
       "html_url": "https://github.com/TEARLESSVVOID/FiveM-T3-RPchat",
-      "description": "",
+      "description": "Standalone NUI chat box for FiveM roleplay servers: six RP channels, image messages, multiline input, autocomplete and emoji. No framework required.",
       "language": "JavaScript",
       "stars": 0,
       "pushed_at": "2026-12-27T10:20:24Z"
