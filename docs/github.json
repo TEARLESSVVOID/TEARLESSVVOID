@@ -1,5 +1,5 @@
 {
-  "updated_at": "2026-12-29 03:38 UTC+8",
+  "updated_at": "2026-12-29 03:39 UTC+8",
   "profile": {
     "public_repos": 18,
     "followers": 2,
@@ -10,7 +10,7 @@
     {
       "name": "FiveM-T3-CAD",
       "html_url": "https://github.com/TEARLESSVVOID/FiveM-T3-CAD",
-      "description": "",
+      "description": "This project references the latest identity group card feature from Soloran and most of the functionalities of CADs on the market for its development.   Note!! This project is still under development, so it's not recommended to download or fork the repository until development is complete.",
       "language": "Lua",
       "stars": 1,
       "pushed_at": "2026-12-28T19:24:07Z"
