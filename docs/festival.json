@@ -1,14 +1,14 @@
 {
-  "key": "default",
-  "name": "Void Wanderer",
-  "tagline": "Building star maps out of the void with AI",
-  "detail": "On ordinary days the star map keeps unfolding — hand each idea to AI and watch it light up in the dark.",
-  "date_label": "Dec 30",
-  "accent": "#8b7cf6",
-  "gradient": "0:0f0c29,50:302b63,100:24243e",
-  "effect": "star",
+  "key": "kuannian",
+  "name": "New Year's Eve",
+  "tagline": "The old year closes, all things renew",
+  "detail": "Tonight's midnight bell is the finale of one year and the prelude of the next.",
+  "date_label": "Dec 31",
+  "accent": "#ffd166",
+  "gradient": "0:fc466b,100:3f5efb",
+  "effect": "firework",
   "next": {
-    "name": "New Year's Eve",
+    "name": "New Year's Day",
     "in_days": 1
   }
 }
