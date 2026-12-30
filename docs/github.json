@@ -10,7 +10,7 @@
     {
       "name": "FiveM-T3-CAD",
       "html_url": "https://github.com/TEARLESSVVOID/FiveM-T3-CAD",
-      "description": "This project references Sonoran's latest identity group card feature and most of the features of CAD on the market for development.  Note!! This project is still under development. It is not recommended to download or fork the repository before development is complete. If you are a developer and want to contribute, I will approve your PR requests.",
+      "description": "This project is temporarily closed. I’m thinking about redeveloping it in Rust and integrating it with FiveM.",
       "language": "JavaScript",
       "stars": 1,
       "pushed_at": "2026-12-30T14:21:38Z"
