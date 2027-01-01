@@ -1,14 +1,14 @@
 {
-  "key": "yuandan",
-  "name": "New Year's Day",
-  "tagline": "First dawn, first page",
-  "detail": "The old page turns, a new chapter opens. May this year's effort become next year's surprise.",
-  "date_label": "Jan 1",
-  "accent": "#4cc9f0",
-  "gradient": "0:0093e9,100:80d0c7",
-  "effect": "firework",
+  "key": "default",
+  "name": "Void Wanderer",
+  "tagline": "Building star maps out of the void with AI",
+  "detail": "On ordinary days the star map keeps unfolding — hand each idea to AI and watch it light up in the dark.",
+  "date_label": "Jan 2",
+  "accent": "#8b7cf6",
+  "gradient": "0:0f0c29,50:302b63,100:24243e",
+  "effect": "star",
   "next": {
     "name": "Lunar New Year's Eve",
-    "in_days": 35
+    "in_days": 34
   }
 }
