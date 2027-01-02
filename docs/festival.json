@@ -3,12 +3,12 @@
   "name": "Void Wanderer",
   "tagline": "Building star maps out of the void with AI",
   "detail": "On ordinary days the star map keeps unfolding — hand each idea to AI and watch it light up in the dark.",
-  "date_label": "Jan 2",
+  "date_label": "Jan 3",
   "accent": "#8b7cf6",
   "gradient": "0:0f0c29,50:302b63,100:24243e",
   "effect": "star",
   "next": {
     "name": "Lunar New Year's Eve",
-    "in_days": 34
+    "in_days": 33
   }
 }
